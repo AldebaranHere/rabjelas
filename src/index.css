@@ -37,6 +37,109 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Native <dialog> modal drawer rules (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.citation-drawer {
+  margin: 0 0 0 auto;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  padding: 0;
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+dialog.citation-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Container-responsive audit table */
+.audit-table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+@container (width < 760px) {
+  .audit-table,
+  .audit-table thead,
+  .audit-table tbody,
+  .audit-table tr,
+  .audit-table th,
+  .audit-table td {
+    display: block;
+  }
+
+  .audit-table thead {
+    display: none;
+  }
+
+  .audit-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .audit-table tbody tr {
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background-color: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .audit-table tbody th[scope="row"] {
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+
+  .audit-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--bg-subtle);
+    text-align: right;
+  }
+
+  .audit-table tbody td:last-child {
+    border-bottom: 0;
+    padding-block: 0.75rem;
+  }
+
+  .audit-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
 @media print {
   body {
     background-color: #FFFFFF;
