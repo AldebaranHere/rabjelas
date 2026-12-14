@@ -29,10 +29,10 @@ export function Navbar({
   return (
     <header className="bg-(--bg-surface) border-b border-(--border-subtle) print:hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-6">
           <button
             type="button"
-            onClick={() => onNavigate('audit')}
+            onClick={() => onNavigate('ringkasan')}
             className="flex items-center gap-2.5 min-h-11 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) rounded-lg"
           >
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-(--accent) text-white">
@@ -48,7 +48,7 @@ export function Navbar({
             </span>
           </button>
 
-          <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+          <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1">
             {NAV_ITEMS.map(({ route, label }) => {
               const active = currentRoute === route;
               return (
@@ -80,7 +80,7 @@ export function Navbar({
               type="button"
               onClick={() => onToggleRole('PUBLIK')}
               aria-pressed={activeRole === 'PUBLIK'}
-              className={`inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 activeRole === 'PUBLIK'
                   ? 'bg-(--bg-surface) text-(--ink-primary) shadow-xs border border-(--border-subtle)'
                   : 'text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -93,7 +93,7 @@ export function Navbar({
               type="button"
               onClick={() => onToggleRole('VERIFIKATOR')}
               aria-pressed={activeRole === 'VERIFIKATOR'}
-              className={`inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 activeRole === 'VERIFIKATOR'
                   ? 'bg-(--accent) text-white'
                   : 'text-(--ink-secondary) hover:text-(--ink-primary)'

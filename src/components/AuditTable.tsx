@@ -103,6 +103,8 @@ export function AuditTable({
               aria-hidden="true"
             />
             <input
+              id="audit-table-search"
+              name="audit-table-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -131,14 +133,14 @@ export function AuditTable({
                 type="button"
                 onClick={() => setActiveFilter(key)}
                 aria-pressed={active}
-                className={`min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   active
                     ? 'bg-(--accent) text-white'
                     : 'bg-(--bg-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
                 }`}
               >
                 {label}{' '}
-                <span className="font-mono-num opacity-85">({count})</span>
+                <span className="font-mono-num">({count})</span>
               </button>
             );
           })}

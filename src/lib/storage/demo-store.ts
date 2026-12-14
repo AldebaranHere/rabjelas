@@ -1,5 +1,9 @@
 import seedProjectsJson from '../../data/seed-projects.json';
-import { appendBlock, createGenesisBlock } from '../core/hash-chain';
+import {
+  appendBlock,
+  createGenesisBlock,
+  simulateTamper,
+} from '../core/hash-chain';
 import type { HashBlock, RabItem, RabProject } from '../core/types';
 import { formatRupiah } from '../format';
 
@@ -269,4 +273,96 @@ export async function requestRabItemClarification(
       summary: `Meminta klarifikasi pos "${label}": ${note}`,
     },
   );
+}
+
+export function tamperProjectItem(
+  state: DemoStoreState,
+  projectId: string,
+  itemId?: string,
+  multiplier = 1.65,
+): DemoStoreState {
+  const nextProjects = state.projects.map((entry) => {
+    if (entry.project.id !== projectId) return entry;
+    const targetId = itemId ?? entry.project.items[0]?.id;
+    if (!targetId) return entry;
+
+    const { tamperedItems } = simulateTamper(
+      entry.project.items,
+      targetId,
+      multiplier,
+    );
+    return {
+      ...entry,
+      project: { ...entry.project, items: tamperedItems },
+    };
+  });
+
+  const nextState: DemoStoreState = { ...state, projects: nextProjects };
+  saveDemoStore(nextState);
+  return nextState;
+}
+
+export function restoreProjectIntegrity(
+  state: DemoStoreState,
+  projectId: string,
+): DemoStoreState {
+  const nextProjects = state.projects.map((entry) => {
+    if (entry.project.id !== projectId) return entry;
+    return {
+      ...entry,
+      project: {
+        ...entry.project,
+        items: cloneItems(entry.baselineItems),
+      },
+    };
+  });
+
+  const nextState: DemoStoreState = { ...state, projects: nextProjects };
+  saveDemoStore(nextState);
+  return nextState;
+}
+
+export async function importCsvProject(
+  state: DemoStoreState,
+  input: {
+    nama: string;
+    instansi?: string;
+    sumberDana?: string;
+    lokasi?: string;
+    items: RabItem[];
+  },
+): Promise<DemoStoreState> {
+  const items = cloneItems(input.items);
+  const projectId = `rab-csv-${Date.now()}`;
+  const nama = input.nama.trim() || 'RAB Unggahan CSV Kustom';
+
+  const genesis = await createGenesisBlock(items, {
+    summary: `Inisialisasi RAB dari unggahan CSV "${nama}" (${items.length} baris anggaran disegel)`,
+  });
+
+  const newProject: RabProject = {
+    id: projectId,
+    nama,
+    instansi: input.instansi?.trim() || 'Unggahan Pengguna (Audit Mandiri)',
+    sumberDana: input.sumberDana?.trim() || 'CSV Kustom',
+    tahunAnggaran: 2026,
+    lokasi: input.lokasi?.trim() || 'Jawa Tengah / Nasional',
+    deskripsi: `Dataset RAB kustom hasil impor CSV (${items.length} pos anggaran) yang diverifikasi deterministik terhadap plafon SBM/SHSD.`,
+    items,
+  };
+
+  const nextEntry: ProjectState = {
+    project: newProject,
+    baselineItems: cloneItems(items),
+    chain: [genesis],
+  };
+
+  const nextState: DemoStoreState = {
+    ...state,
+    activeProjectId: projectId,
+    projects: [nextEntry, ...state.projects],
+  };
+
+  saveDemoStore(nextState);
+  return nextState;
 }

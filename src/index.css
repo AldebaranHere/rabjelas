@@ -141,8 +141,15 @@ dialog.citation-drawer[open] {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
   body {
-    background-color: #FFFFFF;
-    color: #0F172A;
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
