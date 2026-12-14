@@ -1,0 +1,8 @@
+kategori,uraian,spesifikasi,satuan,volume,harga_satuan
+Material,Semen Portland 50kg,SNI 2049 zak 50 kg,sak,120,102000
+Material,Pasir Beton,Pasir beton ayak kadar lumpur < 5%,m3,30,320000
+Material,Pasir Beton,Pasir beton ayak segmen tambahan (duplikat),m3,15,320000
+Peralatan,Laptop Standar Operasional,Core i5 RAM 16GB SSD 512GB,unit,3,15500000
+Jasa,Upah Tukang Bangunan,Tukang batu 8 jam/hari,OH,40,175000
+Konsumsi,Paket Konsumsi Rapat / Makan Siang,Nasi kotak rapat koordinasi,orang,80,47000
+Operasional,Sewa Genset Silent 20 kVA,Genset cadangan lapangan non-SBM,hari,4,1450000

@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ground: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --border-subtle: #E2E8F0;
+
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+
+  --badge-wajar-fg: #166534;
+  --badge-wajar-bg: #DCFCE7;
+  --badge-klarifikasi-fg: #92400E;
+  --badge-klarifikasi-bg: #FEF3C7;
+  --badge-markup-fg: #991B1B;
+  --badge-markup-bg: #FEE2E2;
+  --badge-nonsbm-fg: #334155;
+  --badge-nonsbm-bg: #E2E8F0;
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body {
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+}
