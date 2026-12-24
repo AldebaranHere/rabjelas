@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -8,8 +8,10 @@ import {
   Scale,
   Search,
   SlidersHorizontal,
+  UserCheck,
+  X,
 } from 'lucide-react';
-import type { AuditFlag, AuditedRabItem } from '../lib/core/types';
+import type { AuditFlag, AuditedRabItem, RabCategory } from '../lib/core/types';
 import {
   formatDeltaPercent,
   formatNumber,
@@ -29,8 +31,11 @@ type SortDir = 'asc' | 'desc';
 interface AuditTableProps {
   items: AuditedRabItem[];
   activeRole: UserRole;
+  activeCategory?: RabCategory | null;
   isBusy?: boolean;
   onSelectItem: (item: AuditedRabItem) => void;
+  onClearCategory?: () => void;
+  onSwitchToVerifikator?: () => void;
   onAdjustAllToSbm?: (
     adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>,
   ) => Promise<void>;
@@ -48,15 +53,43 @@ const FILTER_OPTIONS: Array<{ key: FilterKey; label: string }> = [
 export function AuditTable({
   items,
   activeRole,
+  activeCategory = null,
   isBusy = false,
   onSelectItem,
+  onClearCategory,
+  onSwitchToVerifikator,
   onAdjustAllToSbm,
 }: AuditTableProps) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterKey>('ALL');
   const [sortKey, setSortKey] = useState<SortKey>('default');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [confirmBatchOpen, setConfirmBatchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && confirmBatchOpen) {
+        setConfirmBatchOpen(false);
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmBatchOpen]);
 
   const toggleSort = (key: Exclude<SortKey, 'default'>) => {
     if (sortKey !== key) {
@@ -130,6 +163,7 @@ export function AuditTable({
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const matched = items.filter((item) => {
+      if (activeCategory && item.kategori !== activeCategory) return false;
       if (activeFilter === 'DUPLIKAT' && !item.isDuplicate) return false;
       if (
         activeFilter !== 'ALL' &&
@@ -164,7 +198,7 @@ export function AuditTable({
       }
       return (a.potensiPenghematan - b.potensiPenghematan) * factor;
     });
-  }, [items, searchQuery, activeFilter, sortKey, sortDir]);
+  }, [items, searchQuery, activeFilter, activeCategory, sortKey, sortDir]);
 
   return (
     <section
@@ -194,12 +228,13 @@ export function AuditTable({
               aria-hidden="true"
             />
             <input
+              ref={searchInputRef}
               id="audit-table-search"
               name="audit-table-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari uraian, kategori, kode SBM..."
+              placeholder="Cari uraian, kode SBM... (tekan /)"
               aria-label="Cari pos anggaran RAB"
               className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-ground) text-base sm:text-sm text-(--ink-primary) placeholder:text-(--ink-secondary) focus:outline-2 focus:outline-(--accent)"
             />
@@ -287,6 +322,21 @@ export function AuditTable({
                 )}
               </div>
             )}
+
+          {activeRole === 'PUBLIK' &&
+            onSwitchToVerifikator &&
+            overCeilingSummary.count > 0 && (
+              <button
+                type="button"
+                onClick={onSwitchToVerifikator}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-(--accent) bg-(--bg-surface) text-xs font-semibold text-(--accent) hover:bg-(--bg-subtle) active:scale-[0.98] transition-all"
+              >
+                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  Mode Verifikator ({overCeilingSummary.count} perlu revisi)
+                </span>
+              </button>
+            )}
         </div>
 
         <div
@@ -319,6 +369,18 @@ export function AuditTable({
                 </button>
               );
             })}
+
+            {activeCategory && onClearCategory && (
+              <button
+                type="button"
+                onClick={onClearCategory}
+                aria-label={`Hapus filter kategori ${activeCategory}`}
+                className="inline-flex items-center gap-1 min-h-11 px-3 py-1.5 rounded-lg border border-(--accent) bg-(--bg-surface) text-xs font-semibold text-(--accent) hover:bg-(--bg-subtle) transition-colors"
+              >
+                <span>Kategori: {activeCategory}</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-(--ink-secondary) w-full sm:w-auto shrink-0">
@@ -368,6 +430,7 @@ export function AuditTable({
             onClick={() => {
               setSearchQuery('');
               setActiveFilter('ALL');
+              onClearCategory?.();
             }}
             className="mt-4 min-h-11 px-4 py-2 rounded-lg border border-(--border-subtle) text-xs font-semibold text-(--ink-primary) hover:bg-(--bg-subtle)"
           >
@@ -443,7 +506,9 @@ export function AuditTable({
               {filteredItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-(--bg-ground) transition-colors"
+                  className={`hover:bg-(--bg-ground) transition-colors ${
+                    item.isDuplicate ? 'border-l-4 border-l-amber-500' : ''
+                  }`}
                 >
                   <th scope="row" className="py-3.5 px-4 font-normal align-top">
                     <div className="font-semibold text-(--ink-primary)">
@@ -455,7 +520,20 @@ export function AuditTable({
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <VerificationStatusBadge status={item.statusVerifikasi} />
-                      {item.isDuplicate && <DuplicateBadge />}
+                      {item.isDuplicate && (
+                        <>
+                          <DuplicateBadge />
+                          {activeFilter !== 'DUPLIKAT' && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveFilter('DUPLIKAT')}
+                              className="text-[11px] font-semibold text-amber-800 underline hover:text-amber-950"
+                            >
+                              Lihat pasangan
+                            </button>
+                          )}
+                        </>
+                      )}
                     </div>
                   </th>
 

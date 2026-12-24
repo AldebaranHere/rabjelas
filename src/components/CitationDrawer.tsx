@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   FileWarning,
   MessageSquareWarning,
@@ -26,6 +28,10 @@ interface CitationDrawerProps {
   item: AuditedRabItem | null;
   activeRole: UserRole;
   isBusy: boolean;
+  itemIndex?: number;
+  totalItems?: number;
+  onPrevItem?: () => void;
+  onNextItem?: () => void;
   onClose: () => void;
   onSwitchToVerifikator: () => void;
   onApprove: (itemId: string, catatan: string) => Promise<void>;
@@ -37,6 +43,10 @@ export function CitationDrawer({
   item,
   activeRole,
   isBusy,
+  itemIndex = -1,
+  totalItems = 0,
+  onPrevItem,
+  onNextItem,
   onClose,
   onSwitchToVerifikator,
   onApprove,
@@ -104,6 +114,32 @@ export function CitationDrawer({
     onClose();
   };
 
+  useEffect(() => {
+    if (!item || (!onPrevItem && !onNextItem)) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'TEXTAREA' ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && onPrevItem) {
+        e.preventDefault();
+        onPrevItem();
+      } else if (e.key === 'ArrowRight' && onNextItem) {
+        e.preventDefault();
+        onNextItem();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [item, onPrevItem, onNextItem]);
+
+  const hasNav = totalItems > 1 && itemIndex >= 0 && (onPrevItem || onNextItem);
+
   const canAdjustToSbm =
     item !== null &&
     item.sbmMax !== null &&
@@ -146,6 +182,32 @@ export function CitationDrawer({
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </header>
+
+          {hasNav && (
+            <div className="flex items-center justify-between gap-2 px-5 py-2 border-b border-(--border-subtle) bg-(--bg-ground)">
+              <button
+                type="button"
+                onClick={onPrevItem}
+                disabled={!onPrevItem || itemIndex <= 0}
+                className="inline-flex items-center gap-1 min-h-11 px-2.5 py-1.5 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-primary) hover:border-(--accent) hover:text-(--accent) disabled:opacity-45 disabled:pointer-events-none transition-colors"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sebelumnya</span>
+              </button>
+              <span className="font-mono-num text-xs font-semibold text-(--ink-secondary)">
+                Pos {itemIndex + 1} / {totalItems}
+              </span>
+              <button
+                type="button"
+                onClick={onNextItem}
+                disabled={!onNextItem || itemIndex >= totalItems - 1}
+                className="inline-flex items-center gap-1 min-h-11 px-2.5 py-1.5 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-primary) hover:border-(--accent) hover:text-(--accent) disabled:opacity-45 disabled:pointer-events-none transition-colors"
+              >
+                <span>Berikutnya</span>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
             {item.spesifikasi && (

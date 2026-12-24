@@ -65,6 +65,12 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!statusMessage) return;
+    const timer = window.setTimeout(() => setStatusMessage(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [statusMessage]);
+
   const navigate = useCallback((nextRoute: AppRoute) => {
     const hashTarget =
       nextRoute === 'ringkasan'
@@ -288,6 +294,7 @@ export function App() {
             isBusy={isBusy}
             statusMessage={statusMessage}
             onSelectProject={handleSelectProject}
+            onDismissStatus={() => setStatusMessage(null)}
             onSwitchToVerifikator={() => handleToggleRole('VERIFIKATOR')}
             onApproveItem={handleApproveItem}
             onAdjustItemToSbm={handleAdjustItemToSbm}
