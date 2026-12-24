@@ -1,0 +1,8 @@
+kategori,uraian,spesifikasi,satuan,volume,harga_satuan
+Peralatan,PC Desktop Lab,Intel Core i5 RAM 16GB SSD 512GB monitor 24 inch,unit,15,10200000
+Peralatan,Laptop Standar Operasional,Laptop asisten lab RAM 16GB SSD 512GB,unit,4,15800000
+Peralatan,Proyektor LCD,Proyektor ruang kelas 3800 lumens HDMI,unit,2,9100000
+Peralatan,Kabel LAN Cat6,Kabel jaringan UTP Cat6 305m per box,box,3,1800000
+Peralatan,Router Enterprise,Router gigabit managed rackmount,unit,2,2350000
+Peralatan,Router Enterprise,Router cadangan lantai 2 (duplikat),unit,1,2350000
+Operasional,Lisensi Software Simulasi Lab,Lisensi tahunan khusus non-SBM,paket,1,6500000

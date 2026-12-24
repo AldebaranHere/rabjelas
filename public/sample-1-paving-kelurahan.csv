@@ -1,0 +1,9 @@
+kategori,uraian,spesifikasi,satuan,volume,harga_satuan
+Material,Paving Block K-300,Paving block abu-abu tebal 8cm K-300,m2,200,158000
+Material,Pasir Beton,Pasir cor pasang paving dan bedding,m3,25,315000
+Material,Semen Portland 50kg,SNI 2049 zak 50 kg untuk kanstin,sak,80,96000
+Material,U-Ditch Beton Precast 40x40x120cm,Saluran precast tepi jalan RT 04,unit,30,415000
+Material,Batu Split 2/3,Agregat dasar perkerasan jalan,m3,18,360000
+Material,Batu Split 2/3,Agregat dasar segmen tikungan (duplikat),m3,10,360000
+Jasa,Upah Tukang Bangunan,Tukang pasang paving 8 jam/hari,OH,35,172000
+Operasional,Sewa Stamper Kodok 100kg,Pemadat tanah dan paving non-SBM,hari,5,450000

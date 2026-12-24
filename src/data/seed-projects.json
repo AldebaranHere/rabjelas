@@ -1,0 +1,297 @@
+[
+  {
+    "id": "rab-tembalang-drainase-2026",
+    "nama": "Perbaikan Drainase & Saluran Air Kel. Tembalang, Semarang",
+    "instansi": "Kelurahan Tembalang, Kota Semarang (Simulasi)",
+    "sumberDana": "Dana Kelurahan",
+    "tahunAnggaran": 2026,
+    "lokasi": "Kec. Tembalang, Kota Semarang, Jawa Tengah",
+    "deskripsi": "Rehabilitasi saluran drainase lingkungan RW 04–RW 06 sepanjang 240 meter beserta perkerasan bahu jalan paving block.",
+    "items": [
+      {
+        "id": "tmb-01",
+        "kategori": "Material",
+        "uraian": "Semen Portland 50kg",
+        "spesifikasi": "SNI 2049, zak 50 kg untuk pasangan batu & plesteran",
+        "satuan": "sak",
+        "volume": 350,
+        "hargaSatuan": 98600,
+        "sbmCode": "SHSD-MAT-001",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-02",
+        "kategori": "Material",
+        "uraian": "Paving Block K-300",
+        "spesifikasi": "Tebal 8 cm mutu K-300 untuk penutup bahu saluran",
+        "satuan": "m2",
+        "volume": 250,
+        "hargaSatuan": 158700,
+        "sbmCode": "SHSD-MAT-007",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-03",
+        "kategori": "Jasa",
+        "uraian": "Upah Tukang Bangunan",
+        "spesifikasi": "Tukang batu & saluran berpengalaman, 8 jam/hari",
+        "satuan": "OH",
+        "volume": 120,
+        "hargaSatuan": 174000,
+        "sbmCode": "SHSD-JAS-003",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-04",
+        "kategori": "Operasional",
+        "uraian": "Sewa Pompa Dewatering Khusus",
+        "spesifikasi": "Pompa submersible kapasitas 60 m3/jam untuk pengurasan banjir",
+        "satuan": "hari",
+        "volume": 15,
+        "hargaSatuan": 850000,
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-05",
+        "kategori": "Material",
+        "uraian": "Pasir Beton",
+        "spesifikasi": "Pasir beton ayak kadar lumpur < 5% (Segmen Selatan)",
+        "satuan": "m3",
+        "volume": 45,
+        "hargaSatuan": 320000,
+        "sbmCode": "SHSD-MAT-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-06",
+        "kategori": "Material",
+        "uraian": "Pasir Beton",
+        "spesifikasi": "Pasir beton ayak kadar lumpur < 5% (Segmen Utara — entri terulang)",
+        "satuan": "m3",
+        "volume": 25,
+        "hargaSatuan": 320000,
+        "sbmCode": "SHSD-MAT-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-07",
+        "kategori": "Material",
+        "uraian": "Batu Split 2/3",
+        "spesifikasi": "Batu pecah mesin ukuran 2/3 cm untuk beton struktur",
+        "satuan": "m3",
+        "volume": 40,
+        "hargaSatuan": 355000,
+        "sbmCode": "SHSD-MAT-003",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-08",
+        "kategori": "Material",
+        "uraian": "Besi Beton 10mm",
+        "spesifikasi": "Besi beton polos SNI diameter 10 mm panjang 12 m",
+        "satuan": "batang",
+        "volume": 280,
+        "hargaSatuan": 78000,
+        "sbmCode": "SHSD-MAT-004",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "tmb-09",
+        "kategori": "Jasa",
+        "uraian": "Upah Pekerja Harian",
+        "spesifikasi": "Tenaga kerja galian tanah dan angkut material",
+        "satuan": "OH",
+        "volume": 170,
+        "hargaSatuan": 115000,
+        "sbmCode": "SHSD-JAS-004",
+        "statusVerifikasi": "MENUNGGU"
+      }
+    ]
+  },
+  {
+    "id": "rab-vokasi-lab-2026",
+    "nama": "Pengadaan Lab Komputer & Jaringan Kampus Vokasi",
+    "instansi": "Unit Pengadaan Sarana Pendidikan Vokasi Semarang (Simulasi)",
+    "sumberDana": "Anggaran Pendidikan",
+    "tahunAnggaran": 2026,
+    "lokasi": "Kota Semarang, Jawa Tengah",
+    "deskripsi": "Pembaruan perangkat laboratorium komputasi terapan dan infrastruktur jaringan Gigabit untuk 24 titik praktikum.",
+    "items": [
+      {
+        "id": "vok-01",
+        "kategori": "Peralatan",
+        "uraian": "Laptop Standar Operasional",
+        "spesifikasi": "Intel Core i5 / RAM 16GB / SSD 512GB / Garansi 3 Tahun",
+        "satuan": "unit",
+        "volume": 6,
+        "hargaSatuan": 16100000,
+        "sbmCode": "SBM-ALT-001",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-02",
+        "kategori": "Peralatan",
+        "uraian": "PC Desktop Lab",
+        "spesifikasi": "Intel Core i5 / RAM 16GB / SSD 512GB + Monitor 24 Inch",
+        "satuan": "unit",
+        "volume": 8,
+        "hargaSatuan": 10200000,
+        "sbmCode": "SBM-ALT-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-03",
+        "kategori": "Peralatan",
+        "uraian": "Router Enterprise",
+        "spesifikasi": "Dual-WAN Gigabit Router dengan dukungan VLAN & VPN",
+        "satuan": "unit",
+        "volume": 4,
+        "hargaSatuan": 3480000,
+        "sbmCode": "SBM-ALT-004",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-04",
+        "kategori": "Peralatan",
+        "uraian": "Proyektor LCD",
+        "spesifikasi": "3600 Lumens Full HD dengan bracket plafon",
+        "satuan": "unit",
+        "volume": 2,
+        "hargaSatuan": 8850000,
+        "sbmCode": "SBM-ALT-003",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-05",
+        "kategori": "Peralatan",
+        "uraian": "Switch Managed 24-Port",
+        "spesifikasi": "24-Port Gigabit Layer 2 Managed Switch + 4 SFP",
+        "satuan": "unit",
+        "volume": 3,
+        "hargaSatuan": 3800000,
+        "sbmCode": "SBM-ALT-007",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-06",
+        "kategori": "Peralatan",
+        "uraian": "Kabel LAN Cat6",
+        "spesifikasi": "UTP Cat6 305 meter pure copper LSZH",
+        "satuan": "box",
+        "volume": 5,
+        "hargaSatuan": 1850000,
+        "sbmCode": "SBM-ALT-006",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-07",
+        "kategori": "Jasa",
+        "uraian": "Jasa Instalasi Jaringan LAN",
+        "spesifikasi": "Penarikan kabel, terminasi RJ45, dan pengujian Fluke",
+        "satuan": "titik",
+        "volume": 24,
+        "hargaSatuan": 250000,
+        "sbmCode": "SHSD-JAS-006",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "vok-08",
+        "kategori": "Peralatan",
+        "uraian": "Rak Server Wallmount 12U Khusus Lab",
+        "spesifikasi": "Steel enclosure 12U + kipas exhaust ganda + PDU 6 soket",
+        "satuan": "unit",
+        "volume": 2,
+        "hargaSatuan": 4250000,
+        "statusVerifikasi": "MENUNGGU"
+      }
+    ]
+  },
+  {
+    "id": "rab-banyumanik-umkm-2026",
+    "nama": "Pelatihan Digitalisasi Pembukuan UMKM Kec. Banyumanik",
+    "instansi": "Kecamatan Banyumanik, Kota Semarang (Simulasi)",
+    "sumberDana": "Pemberdayaan Masyarakat",
+    "tahunAnggaran": 2026,
+    "lokasi": "Kec. Banyumanik, Kota Semarang, Jawa Tengah",
+    "deskripsi": "Bimbingan teknis pencatatan keuangan digital dan QRIS bagi 200 pelaku UMKM kuliner dan kerajinan selama 3 hari.",
+    "items": [
+      {
+        "id": "bnm-01",
+        "kategori": "Jasa",
+        "uraian": "Honor Narasumber Praktisi",
+        "spesifikasi": "Praktisi akuntansi UMKM dan pembayaran digital (4 OJ x 3 hari)",
+        "satuan": "OJ",
+        "volume": 12,
+        "hargaSatuan": 1350000,
+        "sbmCode": "SBM-JAS-001",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-02",
+        "kategori": "Jasa",
+        "uraian": "Honor Moderator",
+        "spesifikasi": "Moderator sesi diskusi panel (2 sesi x 3 hari)",
+        "satuan": "kegiatan",
+        "volume": 6,
+        "hargaSatuan": 700000,
+        "sbmCode": "SBM-JAS-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-03",
+        "kategori": "Konsumsi",
+        "uraian": "Paket Konsumsi Rapat / Makan Siang",
+        "spesifikasi": "Nasi kotak peserta, panitia, dan narasumber",
+        "satuan": "orang",
+        "volume": 240,
+        "hargaSatuan": 65000,
+        "sbmCode": "SBM-KON-001",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-04",
+        "kategori": "Konsumsi",
+        "uraian": "Snack Rapat",
+        "spesifikasi": "Snack box pagi & kopi/teh",
+        "satuan": "orang",
+        "volume": 240,
+        "hargaSatuan": 18000,
+        "sbmCode": "SBM-KON-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-05",
+        "kategori": "Operasional",
+        "uraian": "Sewa Ruang Pertemuan / Aula",
+        "spesifikasi": "Aula ber-AC kapasitas 100 orang termasuk sound system",
+        "satuan": "hari",
+        "volume": 3,
+        "hargaSatuan": 3500000,
+        "sbmCode": "SBM-OPR-001",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-06",
+        "kategori": "Operasional",
+        "uraian": "ATK Paket Peserta",
+        "spesifikasi": "Map, buku catatan, pulpen, dan tanda pengenal",
+        "satuan": "paket",
+        "volume": 200,
+        "hargaSatuan": 45000,
+        "sbmCode": "SBM-OPR-002",
+        "statusVerifikasi": "MENUNGGU"
+      },
+      {
+        "id": "bnm-07",
+        "kategori": "Operasional",
+        "uraian": "Fotokopi & Jilid Modul",
+        "spesifikasi": "Modul praktik pembukuan 60 halaman jilid softcover",
+        "satuan": "eks",
+        "volume": 150,
+        "hargaSatuan": 31200,
+        "sbmCode": "SBM-OPR-004",
+        "statusVerifikasi": "MENUNGGU"
+      }
+    ]
+  }
+]

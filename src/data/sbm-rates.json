@@ -1,0 +1,282 @@
+[
+  {
+    "code": "SHSD-MAT-001",
+    "nama": "Semen Portland 50kg",
+    "aliases": ["semen portland", "semen pc 50kg", "semen 50kg", "semen gresik 50kg"],
+    "kategori": "Material",
+    "satuan": "sak",
+    "hargaMaks": 68000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-002",
+    "nama": "Pasir Beton",
+    "aliases": ["pasir beton", "pasir cor", "pasir muntilan"],
+    "kategori": "Material",
+    "satuan": "m3",
+    "hargaMaks": 320000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-003",
+    "nama": "Batu Split 2/3",
+    "aliases": ["batu split", "batu pecah 2/3", "kerikil beton"],
+    "kategori": "Material",
+    "satuan": "m3",
+    "hargaMaks": 360000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-004",
+    "nama": "Besi Beton 10mm",
+    "aliases": ["besi beton polos 10mm", "besi beton 10mm", "besi tulangan 10mm"],
+    "kategori": "Material",
+    "satuan": "batang",
+    "hargaMaks": 78000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-005",
+    "nama": "Pipa PVC 4\"",
+    "aliases": ["pipa pvc 4 inch", "pipa pvc aw 4\"", "pipa pvc 4\"", "pipa saluran pvc 4"],
+    "kategori": "Material",
+    "satuan": "batang",
+    "hargaMaks": 145000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Perpipaan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-006",
+    "nama": "Cat Tembok Eksterior 5kg",
+    "aliases": ["cat tembok eksterior", "cat dinding luar 5kg", "cat eksterior 5kg"],
+    "kategori": "Material",
+    "satuan": "kaleng",
+    "hargaMaks": 210000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Finishing)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-007",
+    "nama": "Paving Block K-300",
+    "aliases": ["paving block k-300", "paving block", "conblock k-300"],
+    "kategori": "Material",
+    "satuan": "m2",
+    "hargaMaks": 115000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Perkerasan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-008",
+    "nama": "U-Ditch Beton Precast 40x40x120cm",
+    "aliases": ["u-ditch 40x40", "saluran precast u-ditch", "u-ditch beton"],
+    "kategori": "Material",
+    "satuan": "unit",
+    "hargaMaks": 420000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Drainase)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-MAT-009",
+    "nama": "Kayu Bekisting Meranti",
+    "aliases": ["kayu bekisting", "papan bekisting meranti", "kayu cetakan beton"],
+    "kategori": "Material",
+    "satuan": "m3",
+    "hargaMaks": 3400000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Material Kayu)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-001",
+    "nama": "Laptop Standar Operasional",
+    "aliases": ["laptop operasional", "laptop standar", "komputer jinjing operasional"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 11500000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Pengadaan Perangkat TIK)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-002",
+    "nama": "PC Desktop Lab",
+    "aliases": ["pc desktop", "komputer desktop lab", "pc all in one lab"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 10200000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Pengadaan Perangkat TIK)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-003",
+    "nama": "Proyektor LCD",
+    "aliases": ["proyektor lcd", "lcd projector", "proyektor ruang kelas"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 7500000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Peralatan Presentasi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-004",
+    "nama": "Router Enterprise",
+    "aliases": ["router enterprise", "router jaringan enterprise", "mikrotik enterprise"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 2400000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Infrastruktur Jaringan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-005",
+    "nama": "Printer Multifungsi",
+    "aliases": ["printer multifungsi", "printer all in one", "printer scan copy"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 3200000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Peralatan Perkantoran)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-006",
+    "nama": "Kabel LAN Cat6",
+    "aliases": ["kabel lan cat6", "kabel utp cat6", "kabel jaringan cat6"],
+    "kategori": "Peralatan",
+    "satuan": "box",
+    "hargaMaks": 1850000,
+    "sumber": "SHSD Prov. Jawa Tengah / e-Katalog LKPP 2026 (Infrastruktur Jaringan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-ALT-007",
+    "nama": "Switch Managed 24-Port",
+    "aliases": ["switch managed 24-port", "switch 24 port", "network switch 24p"],
+    "kategori": "Peralatan",
+    "satuan": "unit",
+    "hargaMaks": 3800000,
+    "sumber": "PMK SBM Kemenkeu / e-Katalog LKPP 2026 (Infrastruktur Jaringan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-JAS-001",
+    "nama": "Honor Narasumber Praktisi",
+    "aliases": ["honor narasumber", "narasumber praktisi", "honorarium narasumber"],
+    "kategori": "Jasa",
+    "satuan": "OJ",
+    "hargaMaks": 900000,
+    "sumber": "PMK Standar Biaya Masukan (SBM) Kemenkeu 2026 (Honorarium Narasumber)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-JAS-002",
+    "nama": "Honor Moderator",
+    "aliases": ["honor moderator", "honorarium moderator", "jasa moderator"],
+    "kategori": "Jasa",
+    "satuan": "kegiatan",
+    "hargaMaks": 700000,
+    "sumber": "PMK Standar Biaya Masukan (SBM) Kemenkeu 2026 (Honorarium Moderator)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-JAS-003",
+    "nama": "Upah Tukang Bangunan",
+    "aliases": ["upah tukang", "upah tukang batu", "tukang bangunan"],
+    "kategori": "Jasa",
+    "satuan": "OH",
+    "hargaMaks": 145000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Upah Tenaga Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-JAS-004",
+    "nama": "Upah Pekerja Harian",
+    "aliases": ["upah pekerja", "pekerja harian lepas", "tenaga kerja harian"],
+    "kategori": "Jasa",
+    "satuan": "OH",
+    "hargaMaks": 115000,
+    "sumber": "SHSD Kota Semarang / Prov. Jawa Tengah 2026 (Upah Tenaga Konstruksi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-JAS-005",
+    "nama": "Jasa Desain & Cetak Spanduk",
+    "aliases": ["cetak spanduk", "banner kegiatan", "spanduk flexi"],
+    "kategori": "Jasa",
+    "satuan": "m2",
+    "hargaMaks": 35000,
+    "sumber": "SHSD Kota Semarang 2026 (Jasa Percetakan & Publikasi)",
+    "tahun": 2026
+  },
+  {
+    "code": "SHSD-JAS-006",
+    "nama": "Jasa Instalasi Jaringan LAN",
+    "aliases": ["instalasi jaringan lan", "tarik kabel lan", "instalasi titik jaringan"],
+    "kategori": "Jasa",
+    "satuan": "titik",
+    "hargaMaks": 250000,
+    "sumber": "SHSD Prov. Jawa Tengah 2026 (Jasa Instalasi TIK)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-KON-001",
+    "nama": "Paket Konsumsi Rapat / Makan Siang",
+    "aliases": ["konsumsi rapat", "makan siang rapat", "nasi kotak rapat", "paket konsumsi"],
+    "kategori": "Konsumsi",
+    "satuan": "orang",
+    "hargaMaks": 47000,
+    "sumber": "PMK Standar Biaya Masukan (SBM) Kemenkeu 2026 — Jawa Tengah (Biaya Konsumsi Rapat)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-KON-002",
+    "nama": "Snack Rapat",
+    "aliases": ["snack rapat", "kudapan rapat", "snack box"],
+    "kategori": "Konsumsi",
+    "satuan": "orang",
+    "hargaMaks": 18000,
+    "sumber": "PMK Standar Biaya Masukan (SBM) Kemenkeu 2026 — Jawa Tengah (Biaya Kudapan Rapat)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-OPR-001",
+    "nama": "Sewa Ruang Pertemuan / Aula",
+    "aliases": ["sewa ruang pertemuan", "sewa aula", "sewa gedung rapat"],
+    "kategori": "Operasional",
+    "satuan": "hari",
+    "hargaMaks": 3500000,
+    "sumber": "SHSD Kota Semarang / SBM Kemenkeu 2026 (Sewa Ruang Kegiatan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-OPR-002",
+    "nama": "ATK Paket Peserta",
+    "aliases": ["atk peserta", "seminar kit", "paket atk pelatihan"],
+    "kategori": "Operasional",
+    "satuan": "paket",
+    "hargaMaks": 45000,
+    "sumber": "PMK SBM Kemenkeu 2026 (Perlengkapan Peserta Pelatihan)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-OPR-003",
+    "nama": "Kertas HVS A4 80gr",
+    "aliases": ["kertas hvs a4", "kertas a4 80gr", "hvs a4"],
+    "kategori": "Operasional",
+    "satuan": "rim",
+    "hargaMaks": 58000,
+    "sumber": "SHSD Kota Semarang 2026 (Alat Tulis Kantor)",
+    "tahun": 2026
+  },
+  {
+    "code": "SBM-OPR-004",
+    "nama": "Fotokopi & Jilid Modul",
+    "aliases": ["fotokopi modul", "cetak modul pelatihan", "jilid modul"],
+    "kategori": "Operasional",
+    "satuan": "eks",
+    "hargaMaks": 32000,
+    "sumber": "SHSD Kota Semarang 2026 (Penggandaan & Penjilidan)",
+    "tahun": 2026
+  }
+]
