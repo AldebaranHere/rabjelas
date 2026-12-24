@@ -12,6 +12,8 @@ import type {
   RabItem,
 } from '../lib/core/types';
 import {
+  formatActorRole,
+  formatAuditAction,
   formatRupiah,
   formatTimestampId,
   truncateHash,
@@ -293,10 +295,10 @@ export function HashChainPanel({
                         Blok #{block.index}
                       </span>
                       <span className="text-xs font-bold text-(--ink-primary)">
-                        {block.action}
+                        {formatAuditAction(block.action)}
                       </span>
                       <span className="text-xs text-(--ink-secondary)">
-                        · {block.actorRole}
+                        · {formatActorRole(block.actorRole)}
                       </span>
                       {isBrokenHere && (
                         <span

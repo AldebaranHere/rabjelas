@@ -147,7 +147,8 @@ export function LandingPage({
           >
             <div className="px-4 sm:px-5 py-3.5 bg-(--bg-subtle) border-b border-(--border-subtle) flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-(--ink-primary)">
-                Pratinjau Audit Langsung · Kel. Tembalang
+                Pratinjau Audit Langsung ·{' '}
+                {defaultProject?.project.lokasi ?? 'Proyek Simulasi'}
               </div>
               <div
                 role="group"

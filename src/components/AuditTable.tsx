@@ -264,7 +264,7 @@ export function AuditTable({
                 </span>
               </span>
               <span className="text-(--ink-secondary) font-mono-num text-[11px]">
-                {progress.approved} disetujui · {progress.revisionRequested} klarifikasi
+                {progress.approved} disetujui · {progress.revisionRequested} revisi diminta
               </span>
             </div>
             <div

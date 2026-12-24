@@ -6,6 +6,7 @@ import type {
   RabProject,
 } from '../lib/core/types';
 import {
+  formatAuditFlag,
   formatDeltaPercent,
   formatNumber,
   formatRupiah,
@@ -137,7 +138,7 @@ export function PrintReport({
                 <td className="py-1.5 px-2 text-right font-mono-num">
                   {formatDeltaPercent(item.deltaPercent)}
                 </td>
-                <td className="py-1.5 px-2 font-semibold">{item.flag}</td>
+                <td className="py-1.5 px-2 font-semibold">{formatAuditFlag(item.flag)}</td>
               </tr>
             ))}
           </tbody>

@@ -48,6 +48,7 @@ export function CsvUploadPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [rawCsv, setRawCsv] = useState('');
   const [sourceFileName, setSourceFileName] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [projectName, setProjectName] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
@@ -65,7 +66,20 @@ export function CsvUploadPanel({
   );
 
   const loadFile = async (file: File) => {
+    const isCsvName = file.name.toLowerCase().endsWith('.csv');
+    const isCsvMime = file.type === 'text/csv' || file.type === 'text/plain';
+    if (!isCsvName && !isCsvMime) {
+      setRawCsv('');
+      setSourceFileName(null);
+      setFileError(
+        `Format file harus .csv (UTF-8). Berkas "${file.name}" tidak didukung — ekspor terlebih dahulu ke CSV.`,
+      );
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     const text = await file.text();
+    setFileError(null);
     setRawCsv(text);
     setSourceFileName(file.name);
     if (!projectName.trim()) {
@@ -85,6 +99,7 @@ export function CsvUploadPanel({
   };
 
   const handleLoadSample = () => {
+    setFileError(null);
     setRawCsv(sampleCsvRaw);
     setSourceFileName('sample-rab-bermasalah.csv');
     setProjectName('Audit Contoh RAB Bermasalah (CSV Simulasi)');
@@ -195,6 +210,7 @@ export function CsvUploadPanel({
                 onClick={() => {
                   setRawCsv('');
                   setSourceFileName(null);
+                  setFileError(null);
                   setProjectName('');
                   if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
@@ -205,6 +221,20 @@ export function CsvUploadPanel({
             )}
           </div>
         </div>
+
+        {fileError && (
+          <div
+            role="alert"
+            className="rounded-lg px-3.5 py-2.5 text-xs font-medium flex items-start gap-2"
+            style={{
+              backgroundColor: 'var(--badge-markup-bg)',
+              color: 'var(--badge-markup-fg)',
+            }}
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{fileError}</span>
+          </div>
+        )}
       </div>
 
       {/* Instant Pre-Check Validation Checklist */}
@@ -402,6 +432,12 @@ export function CsvUploadPanel({
                     ))}
                   </tbody>
                 </table>
+                {preview.items.length > 8 && (
+                  <p className="px-3 py-2 text-[11px] text-(--ink-secondary) bg-(--bg-ground) border-t border-(--border-subtle) font-mono-num">
+                    Menampilkan 8 dari {preview.items.length} baris valid pertama.
+                    Seluruh baris akan diimpor ke ruang audit.
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-end gap-3">

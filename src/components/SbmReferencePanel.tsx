@@ -76,7 +76,7 @@ export function SbmReferencePanel({ rates }: SbmReferencePanelProps) {
             <strong>Transparansi Sumber:</strong> Plafon di bawah mengikuti struktur
             PMK SBM Kemenkeu &amp; SHSD Kota Semarang / Prov. Jawa Tengah 2026 untuk
             keperluan demonstrasi. Pos di luar daftar ini selalu diberi label{' '}
-            <strong>NON_SBM</strong> untuk verifikasi manual.
+            <strong>Non-SBM</strong> untuk verifikasi manual.
           </span>
         </div>
 
