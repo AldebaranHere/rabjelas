@@ -30,6 +30,7 @@ interface CitationDrawerProps {
   isBusy: boolean;
   itemIndex?: number;
   totalItems?: number;
+  unfilteredTotalItems?: number;
   onPrevItem?: () => void;
   onNextItem?: () => void;
   onClose: () => void;
@@ -45,6 +46,7 @@ export function CitationDrawer({
   isBusy,
   itemIndex = -1,
   totalItems = 0,
+  unfilteredTotalItems,
   onPrevItem,
   onNextItem,
   onClose,
@@ -196,6 +198,10 @@ export function CitationDrawer({
               </button>
               <span className="font-mono-num text-xs font-semibold text-(--ink-secondary)">
                 Pos {itemIndex + 1} / {totalItems}
+                {unfilteredTotalItems !== undefined &&
+                unfilteredTotalItems > totalItems
+                  ? ` (dari ${unfilteredTotalItems})`
+                  : ''}
               </span>
               <button
                 type="button"

@@ -34,6 +34,7 @@ interface AuditTableProps {
   activeCategory?: RabCategory | null;
   isBusy?: boolean;
   onSelectItem: (item: AuditedRabItem) => void;
+  onVisibleItemsChange?: (itemIds: string[]) => void;
   onClearCategory?: () => void;
   onSwitchToVerifikator?: () => void;
   onAdjustAllToSbm?: (
@@ -56,6 +57,7 @@ export function AuditTable({
   activeCategory = null,
   isBusy = false,
   onSelectItem,
+  onVisibleItemsChange,
   onClearCategory,
   onSwitchToVerifikator,
   onAdjustAllToSbm,
@@ -192,13 +194,19 @@ export function AuditTable({
         return (a.subtotal - b.subtotal) * factor;
       }
       if (sortKey === 'deltaPercent') {
-        const valA = a.deltaPercent ?? -9999;
-        const valB = b.deltaPercent ?? -9999;
-        return (valA - valB) * factor;
+        if (a.deltaPercent === null && b.deltaPercent === null) return 0;
+        if (a.deltaPercent === null) return 1;
+        if (b.deltaPercent === null) return -1;
+        return (a.deltaPercent - b.deltaPercent) * factor;
       }
       return (a.potensiPenghematan - b.potensiPenghematan) * factor;
     });
   }, [items, searchQuery, activeFilter, activeCategory, sortKey, sortDir]);
+
+  useEffect(() => {
+    if (!onVisibleItemsChange) return;
+    onVisibleItemsChange(filteredItems.map((item) => item.id));
+  }, [filteredItems, onVisibleItemsChange]);
 
   return (
     <section

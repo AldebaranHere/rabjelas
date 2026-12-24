@@ -1,15 +1,13 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Building2,
-  CheckCircle2,
   Download,
   FileSpreadsheet,
   Info,
   Link2,
   MapPin,
   Printer,
-  X,
 } from 'lucide-react';
 import sbmRatesJson from '../data/sbm-rates.json';
 import { AuditTable } from '../components/AuditTable';
@@ -48,9 +46,7 @@ interface AuditWorkspaceProps {
   activeProject: ProjectState;
   activeRole: UserRole;
   isBusy: boolean;
-  statusMessage: string | null;
   onSelectProject: (projectId: string) => void;
-  onDismissStatus?: () => void;
   onSwitchToVerifikator: () => void;
   onApproveItem: (itemId: string, catatan: string) => Promise<void>;
   onAdjustItemToSbm: (
@@ -71,9 +67,7 @@ export function AuditWorkspace({
   activeProject,
   activeRole,
   isBusy,
-  statusMessage,
   onSelectProject,
-  onDismissStatus,
   onSwitchToVerifikator,
   onApproveItem,
   onAdjustItemToSbm,
@@ -84,7 +78,21 @@ export function AuditWorkspace({
 }: AuditWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('rincian');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [visibleItemIds, setVisibleItemIds] = useState<string[] | null>(null);
   const [activeCategory, setActiveCategory] = useState<RabCategory | null>(null);
+
+  const handleVisibleItemsChange = useCallback((nextIds: string[]) => {
+    setVisibleItemIds((prev) => {
+      if (
+        prev &&
+        prev.length === nextIds.length &&
+        prev.every((id, idx) => id === nextIds[idx])
+      ) {
+        return prev;
+      }
+      return nextIds;
+    });
+  }, []);
   const [chartReady, setChartReady] = useState(false);
 
   useEffect(() => {
@@ -130,13 +138,23 @@ export function AuditWorkspace({
     [summary, chainVerification.valid],
   );
 
-  const selectedItemIndex = useMemo(
-    () => summary.items.findIndex((i) => i.id === selectedItemId),
+  const selectedItem: AuditedRabItem | null = useMemo(
+    () => summary.items.find((i) => i.id === selectedItemId) ?? null,
     [summary.items, selectedItemId],
   );
 
-  const selectedItem: AuditedRabItem | null =
-    selectedItemIndex >= 0 ? (summary.items[selectedItemIndex] ?? null) : null;
+  const drawerItems = useMemo(() => {
+    if (!visibleItemIds) return summary.items;
+    const byId = new Map(summary.items.map((item) => [item.id, item]));
+    return visibleItemIds
+      .map((id) => byId.get(id))
+      .filter((item): item is AuditedRabItem => item !== undefined);
+  }, [summary.items, visibleItemIds]);
+
+  const selectedItemIndex = useMemo(
+    () => drawerItems.findIndex((i) => i.id === selectedItemId),
+    [drawerItems, selectedItemId],
+  );
 
   const handleDownloadCounterProposal = () => {
     const csv = exportCounterProposalCsv(summary);
@@ -209,6 +227,7 @@ export function AuditWorkspace({
                   value={activeProject.project.id}
                   onChange={(e) => {
                     setSelectedItemId(null);
+                    setVisibleItemIds(null);
                     setActiveCategory(null);
                     onSelectProject(e.target.value);
                   }}
@@ -432,11 +451,13 @@ export function AuditWorkspace({
             </div>
 
             <AuditTable
+              key={activeProject.project.id}
               items={summary.items}
               activeRole={activeRole}
               activeCategory={activeCategory}
               isBusy={isBusy}
               onSelectItem={(item) => setSelectedItemId(item.id)}
+              onVisibleItemsChange={handleVisibleItemsChange}
               onClearCategory={() => setActiveCategory(null)}
               onSwitchToVerifikator={onSwitchToVerifikator}
               onAdjustAllToSbm={onAdjustAllToSbm}
@@ -459,15 +480,16 @@ export function AuditWorkspace({
           activeRole={activeRole}
           isBusy={isBusy}
           itemIndex={selectedItemIndex}
-          totalItems={summary.items.length}
+          totalItems={drawerItems.length}
+          unfilteredTotalItems={summary.items.length}
           onPrevItem={
             selectedItemIndex > 0
-              ? () => setSelectedItemId(summary.items[selectedItemIndex - 1]!.id)
+              ? () => setSelectedItemId(drawerItems[selectedItemIndex - 1]!.id)
               : undefined
           }
           onNextItem={
-            selectedItemIndex >= 0 && selectedItemIndex < summary.items.length - 1
-              ? () => setSelectedItemId(summary.items[selectedItemIndex + 1]!.id)
+            selectedItemIndex >= 0 && selectedItemIndex < drawerItems.length - 1
+              ? () => setSelectedItemId(drawerItems[selectedItemIndex + 1]!.id)
               : undefined
           }
           onClose={() => setSelectedItemId(null)}
@@ -476,32 +498,6 @@ export function AuditWorkspace({
           onAdjustToSbm={onAdjustItemToSbm}
           onRequestClarification={onRequestClarification}
         />
-
-        {statusMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-4 right-4 z-40 max-w-md flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg print:hidden"
-            style={{
-              backgroundColor: 'var(--badge-wajar-bg)',
-              color: 'var(--badge-wajar-fg)',
-              borderColor: 'var(--badge-wajar-fg)',
-            }}
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="flex-1">{statusMessage}</span>
-            {onDismissStatus && (
-              <button
-                type="button"
-                onClick={onDismissStatus}
-                aria-label="Tutup notifikasi"
-                className="shrink-0 inline-flex items-center justify-center rounded p-0.5 hover:bg-black/5"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Printable Berita Acara Verifikasi RAB (@media print only) */}
