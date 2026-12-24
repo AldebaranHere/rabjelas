@@ -1,8 +1,6 @@
 # RABJelas — Platform Audit & Transparansi RAB Publik
 
-**Event:** Techcomfest 2027 — Web Application Competition  
-**Sub-Theme:** Sub-Theme 1 — Smart Governance & Public Service (**SDG 16**: *Peace, Justice, and Strong Institutions*)  
-**Live Demo:** _Pending deployment — ready for 1-click deploy via Vercel (`vercel.json`) or Cloudflare Workers Static Assets_
+**Event:** AXIS 2026 - Front-end Development
 
 ---
 
