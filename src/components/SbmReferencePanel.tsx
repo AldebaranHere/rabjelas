@@ -174,19 +174,19 @@ export function SbmReferencePanel({ rates }: SbmReferencePanelProps) {
             tabIndex={0}
             role="region"
             aria-labelledby="sbm-ref-caption"
-            className="overflow-x-auto"
+            className="audit-table-wrapper"
           >
-            <table className="w-full text-left text-sm min-w-[680px]">
+            <table className="audit-table text-left text-sm">
               <caption id="sbm-ref-caption" className="sr-only">
                 Daftar plafon standar biaya masukan dan harga satuan daerah
               </caption>
               <thead>
                 <tr className="bg-(--bg-subtle) border-b border-(--border-subtle) text-[11px] font-bold uppercase tracking-wider text-(--ink-secondary)">
                   <th scope="col" className="py-3 px-4">
-                    Kode
-                  </th>
-                  <th scope="col" className="py-3 px-4">
                     Nama Standar &amp; Alias Pencocokan
+                  </th>
+                  <th scope="col" className="py-3 px-3">
+                    Kode
                   </th>
                   <th scope="col" className="py-3 px-3">
                     Kategori
@@ -205,10 +205,7 @@ export function SbmReferencePanel({ rates }: SbmReferencePanelProps) {
                     key={rate.code}
                     className="hover:bg-(--bg-ground) transition-colors"
                   >
-                    <td className="py-3 px-4 font-mono-num text-xs font-bold text-(--accent) whitespace-nowrap align-top">
-                      {rate.code}
-                    </td>
-                    <td className="py-3 px-4 align-top">
+                    <th scope="row" className="py-3 px-4 align-top font-normal">
                       <div className="font-semibold text-(--ink-primary)">
                         {rate.nama}
                       </div>
@@ -224,11 +221,23 @@ export function SbmReferencePanel({ rates }: SbmReferencePanelProps) {
                           ))}
                         </div>
                       )}
+                    </th>
+                    <td
+                      data-label="Kode"
+                      className="py-3 px-3 font-mono-num text-xs font-bold text-(--accent) whitespace-nowrap align-top"
+                    >
+                      {rate.code}
                     </td>
-                    <td className="py-3 px-3 text-xs text-(--ink-secondary) whitespace-nowrap align-top">
+                    <td
+                      data-label="Kategori"
+                      className="py-3 px-3 text-xs text-(--ink-secondary) whitespace-nowrap align-top"
+                    >
                       {rate.kategori}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono-num whitespace-nowrap align-top">
+                    <td
+                      data-label="Plafon Maksimal"
+                      className="py-3 px-3 text-right font-mono-num whitespace-nowrap align-top"
+                    >
                       <div className="text-xs font-bold text-(--ink-primary)">
                         {formatRupiah(rate.hargaMaks)}
                       </div>
@@ -236,7 +245,10 @@ export function SbmReferencePanel({ rates }: SbmReferencePanelProps) {
                         per {rate.satuan} · {rate.tahun}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-xs text-(--ink-secondary) align-top">
+                    <td
+                      data-label="Sumber Regulasi"
+                      className="py-3 px-4 text-xs text-(--ink-secondary) align-top"
+                    >
                       {rate.sumber}
                     </td>
                   </tr>

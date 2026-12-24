@@ -159,7 +159,7 @@ export function LandingPage({
                   type="button"
                   onClick={() => setPreviewMode('markup')}
                   aria-pressed={previewMode === 'markup'}
-                  className={`min-h-9 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                  className={`min-h-11 sm:min-h-9 px-3 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                     previewMode === 'markup'
                       ? 'bg-(--bg-subtle) text-(--ink-primary)'
                       : 'text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -171,7 +171,7 @@ export function LandingPage({
                   type="button"
                   onClick={() => setPreviewMode('nonsbm')}
                   aria-pressed={previewMode === 'nonsbm'}
-                  className={`min-h-9 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                  className={`min-h-11 sm:min-h-9 px-3 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                     previewMode === 'nonsbm'
                       ? 'bg-(--bg-subtle) text-(--ink-primary)'
                       : 'text-(--ink-secondary) hover:text-(--ink-primary)'

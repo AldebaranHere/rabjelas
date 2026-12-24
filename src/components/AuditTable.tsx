@@ -535,7 +535,7 @@ export function AuditTable({
                             <button
                               type="button"
                               onClick={() => setActiveFilter('DUPLIKAT')}
-                              className="text-[11px] font-semibold text-amber-800 underline hover:text-amber-950"
+                              className="inline-flex items-center min-h-11 sm:min-h-0 px-1.5 sm:px-0 text-[11px] font-semibold text-amber-800 underline hover:text-amber-950"
                             >
                               Lihat pasangan
                             </button>

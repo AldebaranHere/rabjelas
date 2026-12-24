@@ -67,7 +67,7 @@ export function BudgetComparisonChart({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectCategory(active ? null : row.kategori)}
-                className={`min-h-8 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                className={`min-h-11 sm:min-h-8 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-semibold transition-colors ${
                   active
                     ? 'bg-(--accent) text-white'
                     : 'bg-(--bg-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -81,7 +81,7 @@ export function BudgetComparisonChart({
             <button
               type="button"
               onClick={() => onSelectCategory(null)}
-              className="min-h-8 px-2 py-1 text-xs font-semibold text-(--accent) hover:underline"
+              className="min-h-11 sm:min-h-8 px-2 py-1 text-xs font-semibold text-(--accent) hover:underline"
             >
               Tampilkan Semua
             </button>

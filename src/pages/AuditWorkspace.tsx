@@ -1,4 +1,13 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import {
   BookOpen,
   Building2,
@@ -41,6 +50,12 @@ const sbmRates = sbmRatesJson as SbmRate[];
 
 type WorkspaceTab = 'rincian' | 'chain' | 'referensi';
 
+const WORKSPACE_TABS: readonly WorkspaceTab[] = [
+  'rincian',
+  'chain',
+  'referensi',
+] as const;
+
 interface AuditWorkspaceProps {
   projects: ProjectState[];
   activeProject: ProjectState;
@@ -80,6 +95,35 @@ export function AuditWorkspace({
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [visibleItemIds, setVisibleItemIds] = useState<string[] | null>(null);
   const [activeCategory, setActiveCategory] = useState<RabCategory | null>(null);
+  const tabRefs = useRef<Record<WorkspaceTab, HTMLButtonElement | null>>({
+    rincian: null,
+    chain: null,
+    referensi: null,
+  });
+
+  const handleTabListKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      const currentIdx = WORKSPACE_TABS.indexOf(activeTab);
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') {
+        nextIdx = (currentIdx + 1) % WORKSPACE_TABS.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx =
+          (currentIdx - 1 + WORKSPACE_TABS.length) % WORKSPACE_TABS.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = WORKSPACE_TABS.length - 1;
+      } else {
+        return;
+      }
+      e.preventDefault();
+      const nextTab = WORKSPACE_TABS[nextIdx]!;
+      setActiveTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    },
+    [activeTab],
+  );
 
   const handleVisibleItemsChange = useCallback((nextIds: string[]) => {
     setVisibleItemIds((prev) => {
@@ -282,14 +326,19 @@ export function AuditWorkspace({
         <div
           role="tablist"
           aria-label="Tampilan ruang kerja audit"
+          onKeyDown={handleTabListKeyDown}
           className="flex items-center gap-1 sm:gap-2 border-b border-(--border-subtle) overflow-x-auto"
         >
           <button
+            ref={(el) => {
+              tabRefs.current.rincian = el;
+            }}
             type="button"
             role="tab"
             id="tab-rincian"
             aria-selected={activeTab === 'rincian'}
             aria-controls="panel-rincian"
+            tabIndex={activeTab === 'rincian' ? 0 : -1}
             onClick={() => setActiveTab('rincian')}
             className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'rincian'
@@ -305,11 +354,15 @@ export function AuditWorkspace({
           </button>
 
           <button
+            ref={(el) => {
+              tabRefs.current.chain = el;
+            }}
             type="button"
             role="tab"
             id="tab-chain"
             aria-selected={activeTab === 'chain'}
             aria-controls="panel-chain"
+            tabIndex={activeTab === 'chain' ? 0 : -1}
             onClick={() => setActiveTab('chain')}
             className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'chain'
@@ -340,11 +393,15 @@ export function AuditWorkspace({
           </button>
 
           <button
+            ref={(el) => {
+              tabRefs.current.referensi = el;
+            }}
             type="button"
             role="tab"
             id="tab-referensi"
             aria-selected={activeTab === 'referensi'}
             aria-controls="panel-referensi"
+            tabIndex={activeTab === 'referensi' ? 0 : -1}
             onClick={() => setActiveTab('referensi')}
             className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'referensi'
