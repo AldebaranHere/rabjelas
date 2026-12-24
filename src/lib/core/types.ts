@@ -26,6 +26,7 @@ export type ActorRole = 'PUBLIK' | 'VERIFIKATOR' | 'SISTEM';
 export type AuditAction =
   | 'INISIALISASI_RAB'
   | 'REVISI_KE_PLAFON_SBM'
+  | 'REVISI_MASSAL_SBM'
   | 'PERSETUJUAN_ITEM'
   | 'KLARIFIKASI_ITEM';
 

@@ -1,7 +1,16 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
+import {
+  BookOpen,
   Building2,
-  CheckCircle2,
   Download,
   FileSpreadsheet,
   Info,
@@ -24,6 +33,7 @@ import {
 } from '../components/HashChainPanel';
 import { KpiStrip } from '../components/KpiStrip';
 import { PrintReport } from '../components/PrintReport';
+import { SbmReferencePanel } from '../components/SbmReferencePanel';
 import { exportCounterProposalCsv } from '../lib/core/csv-codec';
 import { verifyChain } from '../lib/core/hash-chain';
 import { calculateFairnessScore } from '../lib/core/integrity-score';
@@ -31,20 +41,26 @@ import { auditRabItems } from '../lib/core/sbm-checker';
 import type {
   AuditedRabItem,
   ChainVerificationResult,
+  RabCategory,
   SbmRate,
 } from '../lib/core/types';
 import type { ProjectState, UserRole } from '../lib/storage/demo-store';
 
 const sbmRates = sbmRatesJson as SbmRate[];
 
-type WorkspaceTab = 'rincian' | 'chain';
+type WorkspaceTab = 'rincian' | 'chain' | 'referensi';
+
+const WORKSPACE_TABS: readonly WorkspaceTab[] = [
+  'rincian',
+  'chain',
+  'referensi',
+] as const;
 
 interface AuditWorkspaceProps {
   projects: ProjectState[];
   activeProject: ProjectState;
   activeRole: UserRole;
   isBusy: boolean;
-  statusMessage: string | null;
   onSelectProject: (projectId: string) => void;
   onSwitchToVerifikator: () => void;
   onApproveItem: (itemId: string, catatan: string) => Promise<void>;
@@ -52,6 +68,9 @@ interface AuditWorkspaceProps {
     itemId: string,
     sbmMax: number,
     catatan: string,
+  ) => Promise<void>;
+  onAdjustAllToSbm: (
+    adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>,
   ) => Promise<void>;
   onRequestClarification: (itemId: string, catatan: string) => Promise<void>;
   onSimulateTamper: (itemId: string) => void;
@@ -63,17 +82,61 @@ export function AuditWorkspace({
   activeProject,
   activeRole,
   isBusy,
-  statusMessage,
   onSelectProject,
   onSwitchToVerifikator,
   onApproveItem,
   onAdjustItemToSbm,
+  onAdjustAllToSbm,
   onRequestClarification,
   onSimulateTamper,
   onRestoreIntegrity,
 }: AuditWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('rincian');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [visibleItemIds, setVisibleItemIds] = useState<string[] | null>(null);
+  const [activeCategory, setActiveCategory] = useState<RabCategory | null>(null);
+  const tabRefs = useRef<Record<WorkspaceTab, HTMLButtonElement | null>>({
+    rincian: null,
+    chain: null,
+    referensi: null,
+  });
+
+  const handleTabListKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      const currentIdx = WORKSPACE_TABS.indexOf(activeTab);
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') {
+        nextIdx = (currentIdx + 1) % WORKSPACE_TABS.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx =
+          (currentIdx - 1 + WORKSPACE_TABS.length) % WORKSPACE_TABS.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = WORKSPACE_TABS.length - 1;
+      } else {
+        return;
+      }
+      e.preventDefault();
+      const nextTab = WORKSPACE_TABS[nextIdx]!;
+      setActiveTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    },
+    [activeTab],
+  );
+
+  const handleVisibleItemsChange = useCallback((nextIds: string[]) => {
+    setVisibleItemIds((prev) => {
+      if (
+        prev &&
+        prev.length === nextIds.length &&
+        prev.every((id, idx) => id === nextIds[idx])
+      ) {
+        return prev;
+      }
+      return nextIds;
+    });
+  }, []);
   const [chartReady, setChartReady] = useState(false);
 
   useEffect(() => {
@@ -122,6 +185,19 @@ export function AuditWorkspace({
   const selectedItem: AuditedRabItem | null = useMemo(
     () => summary.items.find((i) => i.id === selectedItemId) ?? null,
     [summary.items, selectedItemId],
+  );
+
+  const drawerItems = useMemo(() => {
+    if (!visibleItemIds) return summary.items;
+    const byId = new Map(summary.items.map((item) => [item.id, item]));
+    return visibleItemIds
+      .map((id) => byId.get(id))
+      .filter((item): item is AuditedRabItem => item !== undefined);
+  }, [summary.items, visibleItemIds]);
+
+  const selectedItemIndex = useMemo(
+    () => drawerItems.findIndex((i) => i.id === selectedItemId),
+    [drawerItems, selectedItemId],
   );
 
   const handleDownloadCounterProposal = () => {
@@ -195,6 +271,8 @@ export function AuditWorkspace({
                   value={activeProject.project.id}
                   onChange={(e) => {
                     setSelectedItemId(null);
+                    setVisibleItemIds(null);
+                    setActiveCategory(null);
                     onSelectProject(e.target.value);
                   }}
                   className="w-full min-h-11 rounded-lg border border-(--border-subtle) bg-(--bg-ground) px-3 py-2 text-base sm:text-sm font-semibold text-(--ink-primary) focus:outline-2 focus:outline-(--accent)"
@@ -238,41 +316,31 @@ export function AuditWorkspace({
           </div>
         </section>
 
-        {statusMessage && (
-          <div
-            role="status"
-            className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium"
-            style={{
-              backgroundColor: 'var(--badge-wajar-bg)',
-              color: 'var(--badge-wajar-fg)',
-              borderColor: 'var(--badge-wajar-fg)',
-            }}
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{statusMessage}</span>
-          </div>
-        )}
-
         <KpiStrip
           summary={summary}
           fairness={fairness}
           hashChainValid={chainVerification.valid}
         />
 
-        {/* Workspace tabs: Rincian RAB | Jejak SHA-256 */}
+        {/* Workspace tabs: Rincian RAB | Jejak SHA-256 | Referensi SBM */}
         <div
           role="tablist"
           aria-label="Tampilan ruang kerja audit"
-          className="flex items-center gap-2 border-b border-(--border-subtle)"
+          onKeyDown={handleTabListKeyDown}
+          className="flex items-center gap-1 sm:gap-2 border-b border-(--border-subtle) overflow-x-auto"
         >
           <button
+            ref={(el) => {
+              tabRefs.current.rincian = el;
+            }}
             type="button"
             role="tab"
             id="tab-rincian"
             aria-selected={activeTab === 'rincian'}
             aria-controls="panel-rincian"
+            tabIndex={activeTab === 'rincian' ? 0 : -1}
             onClick={() => setActiveTab('rincian')}
-            className={`inline-flex items-center gap-2 min-h-11 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'rincian'
                 ? 'border-(--accent) text-(--accent)'
                 : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -286,13 +354,17 @@ export function AuditWorkspace({
           </button>
 
           <button
+            ref={(el) => {
+              tabRefs.current.chain = el;
+            }}
             type="button"
             role="tab"
             id="tab-chain"
             aria-selected={activeTab === 'chain'}
             aria-controls="panel-chain"
+            tabIndex={activeTab === 'chain' ? 0 : -1}
             onClick={() => setActiveTab('chain')}
-            className={`inline-flex items-center gap-2 min-h-11 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'chain'
                 ? 'border-(--accent) text-(--accent)'
                 : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -319,6 +391,30 @@ export function AuditWorkspace({
                 : 'TAMPER'}
             </span>
           </button>
+
+          <button
+            ref={(el) => {
+              tabRefs.current.referensi = el;
+            }}
+            type="button"
+            role="tab"
+            id="tab-referensi"
+            aria-selected={activeTab === 'referensi'}
+            aria-controls="panel-referensi"
+            tabIndex={activeTab === 'referensi' ? 0 : -1}
+            onClick={() => setActiveTab('referensi')}
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              activeTab === 'referensi'
+                ? 'border-(--accent) text-(--accent)'
+                : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
+            }`}
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Referensi SBM</span>
+            <span className="font-mono-num text-xs rounded-full bg-(--bg-subtle) px-2 py-0.5 text-(--ink-secondary)">
+              {sbmRates.length}
+            </span>
+          </button>
         </div>
 
         {activeTab === 'rincian' ? (
@@ -340,7 +436,11 @@ export function AuditWorkspace({
                       />
                     }
                   >
-                    <BudgetComparisonChart byCategory={summary.byCategory} />
+                    <BudgetComparisonChart
+                      byCategory={summary.byCategory}
+                      activeCategory={activeCategory}
+                      onSelectCategory={setActiveCategory}
+                    />
                   </Suspense>
                 ) : (
                   <div
@@ -408,12 +508,19 @@ export function AuditWorkspace({
             </div>
 
             <AuditTable
+              key={activeProject.project.id}
               items={summary.items}
               activeRole={activeRole}
+              activeCategory={activeCategory}
+              isBusy={isBusy}
               onSelectItem={(item) => setSelectedItemId(item.id)}
+              onVisibleItemsChange={handleVisibleItemsChange}
+              onClearCategory={() => setActiveCategory(null)}
+              onSwitchToVerifikator={onSwitchToVerifikator}
+              onAdjustAllToSbm={onAdjustAllToSbm}
             />
           </div>
-        ) : (
+        ) : activeTab === 'chain' ? (
           <HashChainPanel
             chain={activeProject.chain}
             items={activeProject.project.items}
@@ -421,12 +528,27 @@ export function AuditWorkspace({
             onSimulateTamper={onSimulateTamper}
             onRestoreIntegrity={onRestoreIntegrity}
           />
+        ) : (
+          <SbmReferencePanel rates={sbmRates} />
         )}
 
         <CitationDrawer
           item={selectedItem}
           activeRole={activeRole}
           isBusy={isBusy}
+          itemIndex={selectedItemIndex}
+          totalItems={drawerItems.length}
+          unfilteredTotalItems={summary.items.length}
+          onPrevItem={
+            selectedItemIndex > 0
+              ? () => setSelectedItemId(drawerItems[selectedItemIndex - 1]!.id)
+              : undefined
+          }
+          onNextItem={
+            selectedItemIndex >= 0 && selectedItemIndex < drawerItems.length - 1
+              ? () => setSelectedItemId(drawerItems[selectedItemIndex + 1]!.id)
+              : undefined
+          }
           onClose={() => setSelectedItemId(null)}
           onSwitchToVerifikator={onSwitchToVerifikator}
           onApprove={onApproveItem}

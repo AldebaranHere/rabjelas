@@ -24,8 +24,9 @@ Public and institutional budgets (*Rencana Anggaran Biaya* / RAB) in Indonesia�
   - `> 30%` → **`INDIKASI_MARKUP`**
   - Unmatched items → explicitly labeled **`NON_SBM`** (*"Tidak tercakup plafon SBM — perlu verifikasi manual"*). RABJelas never fabricates or guesses ceilings.
 - **Duplicate Line-Item Detection & Transparent 0–100 Fairness Score:** Flags normalized `uraian + satuan` duplicates and exposes every point deduction (`BASE`, `MARKUP`, `KLARIFIKASI`, `DUPLIKAT`, `HASH_CHAIN`) openly in the UI.
-- **Zero-Login Role Switcher (`Publik / Warga` ↔ `Verifikator / Bendahara`):** Opens directly on 3 realistic synthetic Semarang/Jawa Tengah projects (*Drainase Kel. Tembalang*, *Lab Komputer Kampus Vokasi*, *Pelatihan UMKM Kec. Banyumanik*) with `localStorage` (`rabjelas_v1`) persistence, safe in-memory fallback, and 1-click `Reset Demo`.
-- **Web Crypto `SHA-256` Audit Chain & Live Tamper Simulator:** Every approval, ceiling revision, or clarification request appends a linked `SHA-256` block sealing the canonical JSON snapshot of all RAB items. Clicking **`Simulasikan Manipulasi Data`** alters an item's price by `+65%` without sealing a new block—triggering a top-of-page red integrity banner pinpointing the exact broken block index, Expected vs. Actual digest mismatch, and altered rupiah delta, with 1-click **`Pulihkan Integritas`**.
+- **Zero-Login Role Switcher (`Publik / Warga` ↔ `Verifikator / Bendahara`):** Opens directly on 3 realistic synthetic Semarang/Jawa Tengah projects (*Drainase Kel. Tembalang*, *Lab Komputer Kampus Vokasi*, *Pelatihan UMKM Kec. Banyumanik*) with `localStorage` (`rabjelas_v1`) persistence, safe in-memory fallback, verification progress bar, 1-click batch **`Sesuaikan Semua ke Plafon SBM`** with confirmation preview, and 1-click `Reset Demo`.
+- **Interactive SBM/SHSD Reference Catalog (`Referensi SBM` Tab):** Dedicated searchable and category-filterable browser for all 28 embedded PMK SBM Kemenkeu / SHSD Kota Semarang/Jawa Tengah ceilings, aliases, units, and regulation citations.
+- **Sortable Audit Table & Web Crypto `SHA-256` Audit Chain:** Sort line items by *Potensi Penghematan*, *Selisih (%)*, *Subtotal*, or *Uraian* across desktop headers and mobile selector. Every approval, ceiling revision, batch remediation, or clarification request appends a linked `SHA-256` block sealing the canonical JSON snapshot. Includes **`Simulasikan Manipulasi Data`** and 1-click **`Pulihkan Integritas`**.
 - **Custom CSV Import, Counter-Proposal Export & Printable Berita Acara:** Drag-and-drop CSV upload (with Indonesian header aliases like `nama_item`, `qty`, `harga` and `Rp 98.600` parsing), 1-click template download, 1-click sample anomalous CSV loader, instant 3-point pre-check validation, RFC4180 Counter-Proposal CSV export, and clean `@media print` *Berita Acara Verifikasi RAB*.
 
 ---
@@ -55,15 +56,16 @@ rabjelas/
 │   │   ├── Navbar.tsx                # Compact header + Role Switcher + Reset Demo
 │   │   ├── KpiStrip.tsx              # 4 tabular-nums KPI cards
 │   │   ├── BudgetComparisonChart.tsx # Lazy-loaded Recharts horizontal category comparison
-│   │   ├── AuditTable.tsx            # Container-responsive filterable table
+│   │   ├── AuditTable.tsx            # Container-responsive sortable/filterable table + batch remediation
 │   │   ├── CitationDrawer.tsx        # Native <dialog> detail drawer + Verifikator actions
 │   │   ├── HashChainPanel.tsx        # Linked SHA-256 timeline + Tamper Simulator + Alert Banner
+│   │   ├── SbmReferencePanel.tsx     # Searchable catalog of 28 embedded SBM/SHSD reference ceilings
 │   │   ├── CsvUploadPanel.tsx        # Drag-and-drop CSV + pre-check + sample/template loader
 │   │   ├── PrintReport.tsx           # Clean @media print "Berita Acara Verifikasi RAB"
 │   │   └── StatusBadge.tsx           # WCAG AA (>= 4.5:1) status & duplicate badges
 │   └── pages/
 │       ├── LandingPage.tsx           # Product-first hero with live flagged-row preview
-│       ├── AuditWorkspace.tsx        # Primary audit dashboard (Rincian RAB | Jejak SHA-256)
+│       ├── AuditWorkspace.tsx        # Primary audit dashboard (Rincian RAB | Jejak SHA-256 | Referensi SBM)
 │       └── UploadPage.tsx            # Custom CSV upload & validation workflow
 ├── public/
 │   ├── favicon.svg

@@ -8,15 +8,19 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { CategoryBreakdown } from '../lib/core/types';
+import type { CategoryBreakdown, RabCategory } from '../lib/core/types';
 import { formatCompactRupiah, formatRupiah } from '../lib/format';
 
 interface BudgetComparisonChartProps {
   byCategory: CategoryBreakdown[];
+  activeCategory?: RabCategory | null;
+  onSelectCategory?: (category: RabCategory | null) => void;
 }
 
 export function BudgetComparisonChart({
   byCategory,
+  activeCategory = null,
+  onSelectCategory,
 }: BudgetComparisonChartProps) {
   if (byCategory.length === 0) {
     return null;
@@ -33,7 +37,7 @@ export function BudgetComparisonChart({
       aria-labelledby="chart-comparison-heading"
       className="bg-(--bg-surface) border border-(--border-subtle) rounded-xl p-5"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
         <div>
           <h2
             id="chart-comparison-heading"
@@ -42,11 +46,48 @@ export function BudgetComparisonChart({
             Perbandingan Anggaran Diajukan vs. Plafon SBM per Kategori
           </h2>
           <p className="text-xs text-(--ink-secondary) mt-0.5">
-            Pos Non-SBM dihitung setara nilai diajukan pada kolom plafon agar tidak
-            memfabrikasi penghematan.
+            {onSelectCategory
+              ? 'Klik batang atau chip kategori untuk memfilter tabel rincian di bawah.'
+              : 'Pos Non-SBM dihitung setara nilai diajukan pada kolom plafon agar tidak memfabrikasi penghematan.'}
           </p>
         </div>
       </div>
+
+      {onSelectCategory && (
+        <div
+          role="group"
+          aria-label="Filter kategori cepat"
+          className="flex flex-wrap items-center gap-1.5 mb-3"
+        >
+          {byCategory.map((row) => {
+            const active = activeCategory === row.kategori;
+            return (
+              <button
+                key={row.kategori}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectCategory(active ? null : row.kategori)}
+                className={`min-h-11 sm:min-h-8 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-(--accent) text-white'
+                    : 'bg-(--bg-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
+                }`}
+              >
+                {row.kategori}
+              </button>
+            );
+          })}
+          {activeCategory && (
+            <button
+              type="button"
+              onClick={() => onSelectCategory(null)}
+              className="min-h-11 sm:min-h-8 px-2 py-1 text-xs font-semibold text-(--accent) hover:underline"
+            >
+              Tampilkan Semua
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="h-64 w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={220}>
@@ -91,12 +132,24 @@ export function BudgetComparisonChart({
               fill="#0F172A"
               radius={[0, 4, 4, 0]}
               barSize={14}
+              className={onSelectCategory ? 'cursor-pointer' : undefined}
+              onClick={(entry) => {
+                if (!onSelectCategory) return;
+                const cat = entry?.payload?.kategori as RabCategory | undefined;
+                if (cat) onSelectCategory(activeCategory === cat ? null : cat);
+              }}
             />
             <Bar
               dataKey="Plafon SBM"
               fill="#0F766E"
               radius={[0, 4, 4, 0]}
               barSize={14}
+              className={onSelectCategory ? 'cursor-pointer' : undefined}
+              onClick={(entry) => {
+                if (!onSelectCategory) return;
+                const cat = entry?.payload?.kategori as RabCategory | undefined;
+                if (cat) onSelectCategory(activeCategory === cat ? null : cat);
+              }}
             />
           </BarChart>
         </ResponsiveContainer>

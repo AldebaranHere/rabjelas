@@ -108,7 +108,7 @@ export function Navbar({
             type="button"
             onClick={onResetDemo}
             disabled={isResetting}
-            className="inline-flex items-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-subtle) disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-subtle) disabled:opacity-60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
             title="Kembalikan seluruh proyek demo ke kondisi awal"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1,6 +1,17 @@
-import { useMemo, useState } from 'react';
-import { FileSearch, Search, SlidersHorizontal } from 'lucide-react';
-import type { AuditFlag, AuditedRabItem } from '../lib/core/types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CheckCircle2,
+  FileSearch,
+  Scale,
+  Search,
+  SlidersHorizontal,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import type { AuditFlag, AuditedRabItem, RabCategory } from '../lib/core/types';
 import {
   formatDeltaPercent,
   formatNumber,
@@ -14,11 +25,21 @@ import {
 } from './StatusBadge';
 
 type FilterKey = 'ALL' | AuditFlag | 'DUPLIKAT';
+type SortKey = 'default' | 'uraian' | 'subtotal' | 'deltaPercent' | 'potensiPenghematan';
+type SortDir = 'asc' | 'desc';
 
 interface AuditTableProps {
   items: AuditedRabItem[];
   activeRole: UserRole;
+  activeCategory?: RabCategory | null;
+  isBusy?: boolean;
   onSelectItem: (item: AuditedRabItem) => void;
+  onVisibleItemsChange?: (itemIds: string[]) => void;
+  onClearCategory?: () => void;
+  onSwitchToVerifikator?: () => void;
+  onAdjustAllToSbm?: (
+    adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>,
+  ) => Promise<void>;
 }
 
 const FILTER_OPTIONS: Array<{ key: FilterKey; label: string }> = [
@@ -33,10 +54,97 @@ const FILTER_OPTIONS: Array<{ key: FilterKey; label: string }> = [
 export function AuditTable({
   items,
   activeRole,
+  activeCategory = null,
+  isBusy = false,
   onSelectItem,
+  onVisibleItemsChange,
+  onClearCategory,
+  onSwitchToVerifikator,
+  onAdjustAllToSbm,
 }: AuditTableProps) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterKey>('ALL');
+  const [sortKey, setSortKey] = useState<SortKey>('default');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [confirmBatchOpen, setConfirmBatchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && confirmBatchOpen) {
+        setConfirmBatchOpen(false);
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmBatchOpen]);
+
+  const toggleSort = (key: Exclude<SortKey, 'default'>) => {
+    if (sortKey !== key) {
+      setSortKey(key);
+      setSortDir(key === 'uraian' ? 'asc' : 'desc');
+    } else if (sortDir === (key === 'uraian' ? 'asc' : 'desc')) {
+      setSortDir(key === 'uraian' ? 'desc' : 'asc');
+    } else {
+      setSortKey('default');
+      setSortDir('desc');
+    }
+  };
+
+  const renderSortIcon = (key: Exclude<SortKey, 'default'>) => {
+    if (sortKey !== key) {
+      return <ArrowUpDown className="h-3.5 w-3.5 opacity-55" aria-hidden="true" />;
+    }
+    return sortDir === 'asc' ? (
+      <ArrowUp className="h-3.5 w-3.5 text-(--accent)" aria-hidden="true" />
+    ) : (
+      <ArrowDown className="h-3.5 w-3.5 text-(--accent)" aria-hidden="true" />
+    );
+  };
+
+  const getAriaSort = (
+    key: Exclude<SortKey, 'default'>,
+  ): 'none' | 'ascending' | 'descending' => {
+    if (sortKey !== key) return 'none';
+    return sortDir === 'asc' ? 'ascending' : 'descending';
+  };
+
+  const progress = useMemo(() => {
+    const total = items.length;
+    const approved = items.filter((i) => i.statusVerifikasi === 'DISETUJUI').length;
+    const revisionRequested = items.filter(
+      (i) => i.statusVerifikasi === 'REVISI_DIMINTA',
+    ).length;
+    const verified = approved + revisionRequested;
+    const percent = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, approved, revisionRequested, verified, percent };
+  }, [items]);
+
+  const overCeilingSummary = useMemo(() => {
+    const adjustments: Array<{ itemId: string; sbmMax: number }> = [];
+    let totalSavings = 0;
+    for (const item of items) {
+      if (item.sbmMax !== null && item.hargaSatuan > item.sbmMax) {
+        adjustments.push({ itemId: item.id, sbmMax: item.sbmMax });
+        totalSavings += item.potensiPenghematan;
+      }
+    }
+    return { adjustments, count: adjustments.length, totalSavings };
+  }, [items]);
 
   const filterCounts = useMemo(() => {
     const counts: Record<FilterKey, number> = {
@@ -56,7 +164,8 @@ export function AuditTable({
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
+    const matched = items.filter((item) => {
+      if (activeCategory && item.kategori !== activeCategory) return false;
       if (activeFilter === 'DUPLIKAT' && !item.isDuplicate) return false;
       if (
         activeFilter !== 'ALL' &&
@@ -73,7 +182,31 @@ export function AuditTable({
         (item.matchedRate?.code.toLowerCase().includes(query) ?? false)
       );
     });
-  }, [items, searchQuery, activeFilter]);
+
+    if (sortKey === 'default') return matched;
+
+    const factor = sortDir === 'asc' ? 1 : -1;
+    return [...matched].sort((a, b) => {
+      if (sortKey === 'uraian') {
+        return a.uraian.localeCompare(b.uraian, 'id') * factor;
+      }
+      if (sortKey === 'subtotal') {
+        return (a.subtotal - b.subtotal) * factor;
+      }
+      if (sortKey === 'deltaPercent') {
+        if (a.deltaPercent === null && b.deltaPercent === null) return 0;
+        if (a.deltaPercent === null) return 1;
+        if (b.deltaPercent === null) return -1;
+        return (a.deltaPercent - b.deltaPercent) * factor;
+      }
+      return (a.potensiPenghematan - b.potensiPenghematan) * factor;
+    });
+  }, [items, searchQuery, activeFilter, activeCategory, sortKey, sortDir]);
+
+  useEffect(() => {
+    if (!onVisibleItemsChange) return;
+    onVisibleItemsChange(filteredItems.map((item) => item.id));
+  }, [filteredItems, onVisibleItemsChange]);
 
   return (
     <section
@@ -103,47 +236,188 @@ export function AuditTable({
               aria-hidden="true"
             />
             <input
+              ref={searchInputRef}
               id="audit-table-search"
               name="audit-table-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari uraian, kategori, kode SBM..."
+              placeholder="Cari uraian, kode SBM... (tekan /)"
               aria-label="Cari pos anggaran RAB"
               className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-ground) text-base sm:text-sm text-(--ink-primary) placeholder:text-(--ink-secondary) focus:outline-2 focus:outline-(--accent)"
             />
           </div>
         </div>
 
+        {/* Verification Progress & Batch Remediation Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-lg border border-(--border-subtle) bg-(--bg-ground) px-3.5 py-2.5">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-(--ink-primary)">
+                <CheckCircle2 className="h-3.5 w-3.5 text-(--accent)" aria-hidden="true" />
+                <span>
+                  Progres Verifikasi:{' '}
+                  <span className="font-mono-num">
+                    {progress.verified}/{progress.total}
+                  </span>{' '}
+                  pos ({progress.percent}%)
+                </span>
+              </span>
+              <span className="text-(--ink-secondary) font-mono-num text-[11px]">
+                {progress.approved} disetujui · {progress.revisionRequested} revisi diminta
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={progress.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progres verifikasi pos anggaran"
+              className="h-2 w-full rounded-full bg-(--border-subtle) overflow-hidden"
+            >
+              <div
+                className="h-full rounded-full bg-(--accent) transition-all duration-300"
+                style={{ width: `${progress.percent}%` }}
+              />
+            </div>
+          </div>
+
+          {activeRole === 'VERIFIKATOR' &&
+            onAdjustAllToSbm &&
+            overCeilingSummary.count > 0 && (
+              <div className="shrink-0">
+                {!confirmBatchOpen ? (
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => setConfirmBatchOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-lg bg-(--accent) hover:bg-(--accent-hover) text-white text-xs font-semibold disabled:opacity-60 transition-colors"
+                  >
+                    <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Sesuaikan Semua ({overCeilingSummary.count}) ke Plafon SBM
+                    </span>
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-(--accent) bg-(--bg-surface) px-3 py-1.5">
+                    <span className="text-xs font-medium text-(--ink-primary)">
+                      Hemat{' '}
+                      <strong className="font-mono-num text-(--accent)">
+                        {formatRupiah(overCeilingSummary.totalSavings)}
+                      </strong>{' '}
+                      ({overCeilingSummary.count} pos)?
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={async () => {
+                        await onAdjustAllToSbm(overCeilingSummary.adjustments);
+                        setConfirmBatchOpen(false);
+                      }}
+                      className="min-h-11 px-3.5 py-2 rounded-md bg-(--accent) hover:bg-(--accent-hover) active:scale-[0.98] text-white text-xs font-semibold disabled:opacity-60 transition-all"
+                    >
+                      Konfirmasi
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => setConfirmBatchOpen(false)}
+                      className="min-h-11 px-3 py-2 rounded-md border border-(--border-subtle) text-xs font-semibold text-(--ink-secondary) hover:text-(--ink-primary) active:scale-[0.98] transition-all"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+          {activeRole === 'PUBLIK' &&
+            onSwitchToVerifikator &&
+            overCeilingSummary.count > 0 && (
+              <button
+                type="button"
+                onClick={onSwitchToVerifikator}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-(--accent) bg-(--bg-surface) text-xs font-semibold text-(--accent) hover:bg-(--bg-subtle) active:scale-[0.98] transition-all"
+              >
+                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  Mode Verifikator ({overCeilingSummary.count} perlu revisi)
+                </span>
+              </button>
+            )}
+        </div>
+
         <div
           role="group"
           aria-label="Filter status audit"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center justify-between gap-2"
         >
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--ink-secondary) mr-1">
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Filter:</span>
-          </span>
-          {FILTER_OPTIONS.map(({ key, label }) => {
-            const active = activeFilter === key;
-            const count = filterCounts[key];
-            return (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--ink-secondary) mr-1">
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Filter:</span>
+            </span>
+            {FILTER_OPTIONS.map(({ key, label }) => {
+              const active = activeFilter === key;
+              const count = filterCounts[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveFilter(key)}
+                  aria-pressed={active}
+                  className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-(--accent) text-white'
+                      : 'bg-(--bg-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
+                  }`}
+                >
+                  {label}{' '}
+                  <span className="font-mono-num">({count})</span>
+                </button>
+              );
+            })}
+
+            {activeCategory && onClearCategory && (
               <button
-                key={key}
                 type="button"
-                onClick={() => setActiveFilter(key)}
-                aria-pressed={active}
-                className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-(--accent) text-white'
-                    : 'bg-(--bg-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
-                }`}
+                onClick={onClearCategory}
+                aria-label={`Hapus filter kategori ${activeCategory}`}
+                className="inline-flex items-center gap-1 min-h-11 px-3 py-1.5 rounded-lg border border-(--accent) bg-(--bg-surface) text-xs font-semibold text-(--accent) hover:bg-(--bg-subtle) transition-colors"
               >
-                {label}{' '}
-                <span className="font-mono-num">({count})</span>
+                <span>Kategori: {activeCategory}</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-(--ink-secondary) w-full sm:w-auto shrink-0">
+            <span className="shrink-0">Urutkan:</span>
+            <select
+              id="audit-table-sort"
+              name="audit-table-sort"
+              value={sortKey === 'default' ? 'default' : `${sortKey}:${sortDir}`}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === 'default') {
+                  setSortKey('default');
+                  setSortDir('desc');
+                  return;
+                }
+                const [key, dir] = value.split(':') as [Exclude<SortKey, 'default'>, SortDir];
+                setSortKey(key);
+                setSortDir(dir);
+              }}
+              className="flex-1 sm:flex-none min-h-11 rounded-lg border border-(--border-subtle) bg-(--bg-ground) px-2.5 py-1.5 text-base sm:text-xs font-semibold text-(--ink-primary) focus:outline-2 focus:outline-(--accent)"
+            >
+              <option value="default">Urutan Asli</option>
+              <option value="potensiPenghematan:desc">Potensi Penghematan Tertinggi</option>
+              <option value="deltaPercent:desc">Selisih (%) Tertinggi</option>
+              <option value="subtotal:desc">Subtotal Tertinggi</option>
+              <option value="uraian:asc">Uraian (A–Z)</option>
+              <option value="uraian:desc">Uraian (Z–A)</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -164,6 +438,7 @@ export function AuditTable({
             onClick={() => {
               setSearchQuery('');
               setActiveFilter('ALL');
+              onClearCategory?.();
             }}
             className="mt-4 min-h-11 px-4 py-2 rounded-lg border border-(--border-subtle) text-xs font-semibold text-(--ink-primary) hover:bg-(--bg-subtle)"
           >
@@ -183,25 +458,54 @@ export function AuditTable({
             </caption>
             <thead>
               <tr className="bg-(--bg-subtle) border-b border-(--border-subtle) text-[11px] font-bold uppercase tracking-wider text-(--ink-secondary)">
-                <th scope="col" className="py-3 px-4">
-                  Uraian Pos &amp; Kategori
+                <th scope="col" aria-sort={getAriaSort('uraian')} className="py-2.5 px-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('uraian')}
+                    className="inline-flex items-center gap-1 uppercase hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-(--accent) rounded"
+                  >
+                    <span>Uraian Pos &amp; Kategori</span>
+                    {renderSortIcon('uraian')}
+                  </button>
                 </th>
-                <th scope="col" className="py-3 px-3 text-right">
+                <th scope="col" className="py-2.5 px-3 text-right">
                   Vol
                 </th>
-                <th scope="col" className="py-3 px-3 text-right">
-                  Harga Diajukan
+                <th
+                  scope="col"
+                  aria-sort={getAriaSort('subtotal')}
+                  className="py-2.5 px-3 text-right"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('subtotal')}
+                    className="inline-flex items-center justify-end gap-1 uppercase hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-(--accent) rounded ml-auto"
+                  >
+                    <span>Harga Diajukan</span>
+                    {renderSortIcon('subtotal')}
+                  </button>
                 </th>
-                <th scope="col" className="py-3 px-3 text-right">
+                <th scope="col" className="py-2.5 px-3 text-right">
                   Plafon SBM
                 </th>
-                <th scope="col" className="py-3 px-3 text-right">
-                  Selisih
+                <th
+                  scope="col"
+                  aria-sort={getAriaSort('deltaPercent')}
+                  className="py-2.5 px-3 text-right"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('deltaPercent')}
+                    className="inline-flex items-center justify-end gap-1 uppercase hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-(--accent) rounded ml-auto"
+                  >
+                    <span>Selisih</span>
+                    {renderSortIcon('deltaPercent')}
+                  </button>
                 </th>
-                <th scope="col" className="py-3 px-3">
+                <th scope="col" className="py-2.5 px-3">
                   Status Audit
                 </th>
-                <th scope="col" className="py-3 px-4 text-right">
+                <th scope="col" className="py-2.5 px-4 text-right">
                   Aksi
                 </th>
               </tr>
@@ -210,7 +514,9 @@ export function AuditTable({
               {filteredItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-(--bg-ground) transition-colors"
+                  className={`hover:bg-(--bg-ground) transition-colors ${
+                    item.isDuplicate ? 'border-l-4 border-l-amber-500' : ''
+                  }`}
                 >
                   <th scope="row" className="py-3.5 px-4 font-normal align-top">
                     <div className="font-semibold text-(--ink-primary)">
@@ -222,7 +528,20 @@ export function AuditTable({
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <VerificationStatusBadge status={item.statusVerifikasi} />
-                      {item.isDuplicate && <DuplicateBadge />}
+                      {item.isDuplicate && (
+                        <>
+                          <DuplicateBadge />
+                          {activeFilter !== 'DUPLIKAT' && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveFilter('DUPLIKAT')}
+                              className="inline-flex items-center min-h-11 sm:min-h-0 px-1.5 sm:px-0 text-[11px] font-semibold text-amber-800 underline hover:text-amber-950"
+                            >
+                              Lihat pasangan
+                            </button>
+                          )}
+                        </>
+                      )}
                     </div>
                   </th>
 

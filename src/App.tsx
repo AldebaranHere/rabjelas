@@ -1,9 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, Info, X } from 'lucide-react';
 import { Navbar, type AppRoute } from './components/Navbar';
 import { AuditWorkspace } from './pages/AuditWorkspace';
 import { LandingPage } from './pages/LandingPage';
 import type { RabItem } from './lib/core/types';
 import {
+  adjustAllOverCeilingToSbm,
   adjustRabItemToSbmCeiling,
   approveRabItem,
   hydrateDemoStore,
@@ -40,7 +42,11 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseCurrentRoute());
   const [store, setStore] = useState<DemoStoreState | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{
+    message: string;
+    tone: 'success' | 'info';
+  } | null>(null);
+  const [toastPaused, setToastPaused] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -64,6 +70,12 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!statusNotice || toastPaused) return;
+    const timer = window.setTimeout(() => setStatusNotice(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [statusNotice, toastPaused]);
+
   const navigate = useCallback((nextRoute: AppRoute) => {
     const hashTarget =
       nextRoute === 'ringkasan'
@@ -81,11 +93,13 @@ export function App() {
       const updated: DemoStoreState = { ...store, activeRole: nextRole };
       saveDemoStore(updated);
       setStore(updated);
-      setStatusMessage(
-        nextRole === 'VERIFIKATOR'
-          ? 'Mode Verifikator / Bendahara aktif — tindakan verifikasi akan menyegel blok SHA-256 baru.'
-          : 'Mode Publik / Warga aktif — tampilan transparansi baca-saja.',
-      );
+      setStatusNotice({
+        tone: 'info',
+        message:
+          nextRole === 'VERIFIKATOR'
+            ? 'Mode Verifikator / Bendahara aktif — tindakan verifikasi akan menyegel blok SHA-256 baru.'
+            : 'Mode Publik / Warga aktif — tampilan transparansi baca-saja.',
+      });
     },
     [store],
   );
@@ -96,7 +110,7 @@ export function App() {
       const updated: DemoStoreState = { ...store, activeProjectId: projectId };
       saveDemoStore(updated);
       setStore(updated);
-      setStatusMessage(null);
+      setStatusNotice(null);
     },
     [store],
   );
@@ -106,9 +120,11 @@ export function App() {
     try {
       const fresh = await resetDemoStore();
       setStore(fresh);
-      setStatusMessage(
-        'Seluruh proyek demo dan rantai SHA-256 berhasil dikembalikan ke kondisi awal.',
-      );
+      setStatusNotice({
+        tone: 'success',
+        message:
+          'Seluruh proyek demo dan rantai SHA-256 berhasil dikembalikan ke kondisi awal.',
+      });
     } finally {
       setIsBusy(false);
     }
@@ -126,9 +142,11 @@ export function App() {
           catatan,
         );
         setStore(next);
-        setStatusMessage(
-          'Pos anggaran disetujui dan blok audit SHA-256 baru telah disegel.',
-        );
+        setStatusNotice({
+          tone: 'success',
+          message:
+            'Pos anggaran disetujui dan blok audit SHA-256 baru telah disegel.',
+        });
       } finally {
         setIsBusy(false);
       }
@@ -149,9 +167,33 @@ export function App() {
           catatan,
         );
         setStore(next);
-        setStatusMessage(
-          'Harga satuan disesuaikan ke plafon SBM/SHSD dan disegel pada blok SHA-256 baru.',
+        setStatusNotice({
+          tone: 'success',
+          message:
+            'Harga satuan disesuaikan ke plafon SBM/SHSD dan disegel pada blok SHA-256 baru.',
+        });
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [store],
+  );
+
+  const handleAdjustAllToSbm = useCallback(
+    async (adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>) => {
+      if (!store) return;
+      setIsBusy(true);
+      try {
+        const next = await adjustAllOverCeilingToSbm(
+          store,
+          store.activeProjectId,
+          adjustments,
         );
+        setStore(next);
+        setStatusNotice({
+          tone: 'success',
+          message: `Seluruh ${adjustments.length} pos di atas plafon berhasil disesuaikan ke plafon SBM/SHSD dan disegel pada blok SHA-256 baru.`,
+        });
       } finally {
         setIsBusy(false);
       }
@@ -171,9 +213,11 @@ export function App() {
           catatan,
         );
         setStore(next);
-        setStatusMessage(
-          'Permintaan klarifikasi tercatat dan disegel pada blok SHA-256 baru.',
-        );
+        setStatusNotice({
+          tone: 'success',
+          message:
+            'Permintaan klarifikasi tercatat dan disegel pada blok SHA-256 baru.',
+        });
       } finally {
         setIsBusy(false);
       }
@@ -186,7 +230,7 @@ export function App() {
       if (!store) return;
       const next = tamperProjectItem(store, store.activeProjectId, itemId, 1.65);
       setStore(next);
-      setStatusMessage(null);
+      setStatusNotice(null);
     },
     [store],
   );
@@ -195,9 +239,11 @@ export function App() {
     if (!store) return;
     const next = restoreProjectIntegrity(store, store.activeProjectId);
     setStore(next);
-    setStatusMessage(
-      'Integritas data dipulihkan ke snapshot terakhir yang disegel oleh rantai SHA-256.',
-    );
+    setStatusNotice({
+      tone: 'success',
+      message:
+        'Integritas data dipulihkan ke snapshot terakhir yang disegel oleh rantai SHA-256.',
+    });
   }, [store]);
 
   const handleImportCsvProject = useCallback(
@@ -207,9 +253,10 @@ export function App() {
       try {
         const next = await importCsvProject(store, payload);
         setStore(next);
-        setStatusMessage(
-          `CSV "${payload.nama}" (${payload.items.length} pos) berhasil diimpor dan disegel sebagai Blok #0 SHA-256.`,
-        );
+        setStatusNotice({
+          tone: 'success',
+          message: `CSV "${payload.nama}" (${payload.items.length} pos) berhasil diimpor dan disegel sebagai Blok #0 SHA-256.`,
+        });
         navigate('audit');
       } finally {
         setIsBusy(false);
@@ -237,6 +284,13 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-(--bg-ground) text-(--ink-primary) flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-(--accent) focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-white"
+      >
+        Lewati ke konten utama
+      </a>
+
       <Navbar
         currentRoute={route}
         activeRole={store.activeRole}
@@ -246,7 +300,7 @@ export function App() {
         isResetting={isBusy}
       />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {route === 'ringkasan' && (
           <LandingPage
             projects={store.projects}
@@ -264,11 +318,11 @@ export function App() {
             activeProject={activeProject}
             activeRole={store.activeRole}
             isBusy={isBusy}
-            statusMessage={statusMessage}
             onSelectProject={handleSelectProject}
             onSwitchToVerifikator={() => handleToggleRole('VERIFIKATOR')}
             onApproveItem={handleApproveItem}
             onAdjustItemToSbm={handleAdjustItemToSbm}
+            onAdjustAllToSbm={handleAdjustAllToSbm}
             onRequestClarification={handleRequestClarification}
             onSimulateTamper={handleSimulateTamper}
             onRestoreIntegrity={handleRestoreIntegrity}
@@ -294,6 +348,55 @@ export function App() {
           </Suspense>
         )}
       </main>
+
+      {statusNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          onPointerEnter={() => setToastPaused(true)}
+          onPointerLeave={() => setToastPaused(false)}
+          onFocus={() => setToastPaused(true)}
+          onBlur={() => setToastPaused(false)}
+          className="fixed bottom-4 right-4 z-40 max-w-md flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg print:hidden"
+          style={
+            statusNotice.tone === 'success'
+              ? {
+                  backgroundColor: 'var(--badge-wajar-bg)',
+                  color: 'var(--badge-wajar-fg)',
+                  borderColor: 'var(--badge-wajar-fg)',
+                }
+              : {
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--ink-primary)',
+                  borderColor: 'var(--border-subtle)',
+                }
+          }
+        >
+          {statusNotice.tone === 'success' ? (
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+          ) : (
+            <Info
+              className="h-4 w-4 shrink-0 mt-0.5 text-(--accent)"
+              aria-hidden="true"
+            />
+          )}
+          <span className="flex-1">{statusNotice.message}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setToastPaused(false);
+              setStatusNotice(null);
+            }}
+            aria-label="Tutup notifikasi"
+            className="shrink-0 -my-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-(--accent)"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -147,7 +147,8 @@ export function LandingPage({
           >
             <div className="px-4 sm:px-5 py-3.5 bg-(--bg-subtle) border-b border-(--border-subtle) flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-(--ink-primary)">
-                Pratinjau Audit Langsung · Kel. Tembalang
+                Pratinjau Audit Langsung ·{' '}
+                {defaultProject?.project.lokasi ?? 'Proyek Simulasi'}
               </div>
               <div
                 role="group"
@@ -158,7 +159,7 @@ export function LandingPage({
                   type="button"
                   onClick={() => setPreviewMode('markup')}
                   aria-pressed={previewMode === 'markup'}
-                  className={`min-h-9 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                  className={`min-h-11 sm:min-h-9 px-3 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                     previewMode === 'markup'
                       ? 'bg-(--bg-subtle) text-(--ink-primary)'
                       : 'text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -170,7 +171,7 @@ export function LandingPage({
                   type="button"
                   onClick={() => setPreviewMode('nonsbm')}
                   aria-pressed={previewMode === 'nonsbm'}
-                  className={`min-h-9 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                  className={`min-h-11 sm:min-h-9 px-3 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                     previewMode === 'nonsbm'
                       ? 'bg-(--bg-subtle) text-(--ink-primary)'
                       : 'text-(--ink-secondary) hover:text-(--ink-primary)'

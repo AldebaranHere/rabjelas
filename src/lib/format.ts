@@ -1,3 +1,38 @@
+import type { ActorRole, AuditAction, AuditFlag } from './core/types';
+
+const AUDIT_FLAG_LABELS: Record<AuditFlag, string> = {
+  WAJAR: 'Wajar',
+  PERLU_KLARIFIKASI: 'Perlu Klarifikasi',
+  INDIKASI_MARKUP: 'Indikasi Mark-Up',
+  NON_SBM: 'Non-SBM',
+};
+
+const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
+  INISIALISASI_RAB: 'Inisialisasi RAB',
+  REVISI_KE_PLAFON_SBM: 'Revisi ke Plafon SBM',
+  REVISI_MASSAL_SBM: 'Revisi Massal ke Plafon SBM',
+  PERSETUJUAN_ITEM: 'Persetujuan Pos',
+  KLARIFIKASI_ITEM: 'Permintaan Klarifikasi',
+};
+
+const ACTOR_ROLE_LABELS: Record<ActorRole, string> = {
+  PUBLIK: 'Publik / Warga',
+  VERIFIKATOR: 'Verifikator / Bendahara',
+  SISTEM: 'Sistem',
+};
+
+export function formatAuditFlag(flag: AuditFlag): string {
+  return AUDIT_FLAG_LABELS[flag];
+}
+
+export function formatAuditAction(action: AuditAction): string {
+  return AUDIT_ACTION_LABELS[action];
+}
+
+export function formatActorRole(role: ActorRole): string {
+  return ACTOR_ROLE_LABELS[role];
+}
+
 const idrFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR',
