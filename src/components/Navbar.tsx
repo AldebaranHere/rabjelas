@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { RotateCcw, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import type { UserRole } from '../lib/storage/demo-store';
 
@@ -27,8 +26,6 @@ export function Navbar({
   onResetDemo,
   isResetting = false,
 }: NavbarProps) {
-  const resetDialogRef = useRef<HTMLDialogElement>(null);
-
   return (
     <header className="bg-(--bg-surface) border-b border-(--border-subtle) print:hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -109,7 +106,7 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={() => resetDialogRef.current?.showModal()}
+            onClick={onResetDemo}
             disabled={isResetting}
             className="inline-flex items-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-subtle) disabled:opacity-60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
             title="Kembalikan seluruh proyek demo ke kondisi awal"
@@ -119,44 +116,6 @@ export function Navbar({
           </button>
         </div>
       </div>
-
-      <dialog
-        ref={resetDialogRef}
-        aria-labelledby="reset-demo-title"
-        aria-describedby="reset-demo-desc"
-        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-(--border-subtle) bg-(--bg-surface) p-5 text-(--ink-primary) shadow-xl"
-      >
-        <div className="space-y-2">
-          <h2 id="reset-demo-title" className="text-base font-bold">
-            Reset semua data demo?
-          </h2>
-          <p id="reset-demo-desc" className="text-sm text-(--ink-secondary) leading-relaxed">
-            Seluruh berkas CSV yang diunggah, catatan verifikasi, dan blok revisi
-            SHA-256 yang sudah disegel akan dihapus lalu dikembalikan ke data awal.
-          </p>
-        </div>
-        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => resetDialogRef.current?.close()}
-            className="min-h-11 px-4 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold text-(--ink-primary) hover:bg-(--bg-subtle) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            disabled={isResetting}
-            onClick={() => {
-              resetDialogRef.current?.close();
-              onResetDemo();
-            }}
-            className="min-h-11 px-4 py-2 rounded-lg text-xs font-bold text-white transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
-            style={{ backgroundColor: 'var(--badge-markup-fg)' }}
-          >
-            Reset Semua Data
-          </button>
-        </div>
-      </dialog>
     </header>
   );
 }
