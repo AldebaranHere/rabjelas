@@ -4,6 +4,7 @@ import { AuditWorkspace } from './pages/AuditWorkspace';
 import { LandingPage } from './pages/LandingPage';
 import type { RabItem } from './lib/core/types';
 import {
+  adjustAllOverCeilingToSbm,
   adjustRabItemToSbmCeiling,
   approveRabItem,
   hydrateDemoStore,
@@ -159,6 +160,27 @@ export function App() {
     [store],
   );
 
+  const handleAdjustAllToSbm = useCallback(
+    async (adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>) => {
+      if (!store) return;
+      setIsBusy(true);
+      try {
+        const next = await adjustAllOverCeilingToSbm(
+          store,
+          store.activeProjectId,
+          adjustments,
+        );
+        setStore(next);
+        setStatusMessage(
+          `Seluruh ${adjustments.length} pos di atas plafon berhasil disesuaikan ke plafon SBM/SHSD dan disegel pada blok SHA-256 baru.`,
+        );
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [store],
+  );
+
   const handleRequestClarification = useCallback(
     async (itemId: string, catatan: string) => {
       if (!store) return;
@@ -269,6 +291,7 @@ export function App() {
             onSwitchToVerifikator={() => handleToggleRole('VERIFIKATOR')}
             onApproveItem={handleApproveItem}
             onAdjustItemToSbm={handleAdjustItemToSbm}
+            onAdjustAllToSbm={handleAdjustAllToSbm}
             onRequestClarification={handleRequestClarification}
             onSimulateTamper={handleSimulateTamper}
             onRestoreIntegrity={handleRestoreIntegrity}

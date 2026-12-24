@@ -143,7 +143,11 @@ async function updateProjectWithSignedBlock(
   projectId: string,
   mutateItems: (items: RabItem[]) => RabItem[],
   blockInfo: {
-    action: 'PERSETUJUAN_ITEM' | 'REVISI_KE_PLAFON_SBM' | 'KLARIFIKASI_ITEM';
+    action:
+      | 'PERSETUJUAN_ITEM'
+      | 'REVISI_KE_PLAFON_SBM'
+      | 'REVISI_MASSAL_SBM'
+      | 'KLARIFIKASI_ITEM';
     summary: string;
   },
 ): Promise<DemoStoreState> {
@@ -239,6 +243,55 @@ export async function adjustRabItemToSbmCeiling(
     {
       action: 'REVISI_KE_PLAFON_SBM',
       summary: `Revisi "${label}" dari ${oldPrice} → ${newPrice} sesuai plafon SBM/SHSD`,
+    },
+  );
+}
+
+export async function adjustAllOverCeilingToSbm(
+  state: DemoStoreState,
+  projectId: string,
+  adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>,
+): Promise<DemoStoreState> {
+  if (adjustments.length === 0) return state;
+
+  const adjustmentMap = new Map(
+    adjustments.map((entry) => [entry.itemId, entry.sbmMax]),
+  );
+  const project = state.projects.find((p) => p.project.id === projectId)?.project;
+  let totalSavings = 0;
+  let affectedCount = 0;
+
+  if (project) {
+    for (const item of project.items) {
+      const targetMax = adjustmentMap.get(item.id);
+      if (targetMax !== undefined && item.hargaSatuan > targetMax) {
+        totalSavings += Math.round((item.hargaSatuan - targetMax) * item.volume);
+        affectedCount += 1;
+      }
+    }
+  }
+
+  if (affectedCount === 0) return state;
+
+  return updateProjectWithSignedBlock(
+    state,
+    projectId,
+    (items) =>
+      items.map((item) => {
+        const targetMax = adjustmentMap.get(item.id);
+        if (targetMax === undefined || item.hargaSatuan <= targetMax) {
+          return item;
+        }
+        return {
+          ...item,
+          hargaSatuan: targetMax,
+          statusVerifikasi: 'DISETUJUI',
+          catatanVerifikator: `Penyesuaian massal ke plafon SBM/SHSD (${formatRupiah(targetMax)}).`,
+        };
+      }),
+    {
+      action: 'REVISI_MASSAL_SBM',
+      summary: `Revisi massal ${affectedCount} pos ke plafon SBM/SHSD (total penghematan ${formatRupiah(totalSavings)})`,
     },
   );
 }

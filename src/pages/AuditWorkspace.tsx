@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
   Building2,
   CheckCircle2,
   Download,
@@ -24,6 +25,7 @@ import {
 } from '../components/HashChainPanel';
 import { KpiStrip } from '../components/KpiStrip';
 import { PrintReport } from '../components/PrintReport';
+import { SbmReferencePanel } from '../components/SbmReferencePanel';
 import { exportCounterProposalCsv } from '../lib/core/csv-codec';
 import { verifyChain } from '../lib/core/hash-chain';
 import { calculateFairnessScore } from '../lib/core/integrity-score';
@@ -37,7 +39,7 @@ import type { ProjectState, UserRole } from '../lib/storage/demo-store';
 
 const sbmRates = sbmRatesJson as SbmRate[];
 
-type WorkspaceTab = 'rincian' | 'chain';
+type WorkspaceTab = 'rincian' | 'chain' | 'referensi';
 
 interface AuditWorkspaceProps {
   projects: ProjectState[];
@@ -52,6 +54,9 @@ interface AuditWorkspaceProps {
     itemId: string,
     sbmMax: number,
     catatan: string,
+  ) => Promise<void>;
+  onAdjustAllToSbm: (
+    adjustments: ReadonlyArray<{ itemId: string; sbmMax: number }>,
   ) => Promise<void>;
   onRequestClarification: (itemId: string, catatan: string) => Promise<void>;
   onSimulateTamper: (itemId: string) => void;
@@ -68,6 +73,7 @@ export function AuditWorkspace({
   onSwitchToVerifikator,
   onApproveItem,
   onAdjustItemToSbm,
+  onAdjustAllToSbm,
   onRequestClarification,
   onSimulateTamper,
   onRestoreIntegrity,
@@ -259,11 +265,11 @@ export function AuditWorkspace({
           hashChainValid={chainVerification.valid}
         />
 
-        {/* Workspace tabs: Rincian RAB | Jejak SHA-256 */}
+        {/* Workspace tabs: Rincian RAB | Jejak SHA-256 | Referensi SBM */}
         <div
           role="tablist"
           aria-label="Tampilan ruang kerja audit"
-          className="flex items-center gap-2 border-b border-(--border-subtle)"
+          className="flex items-center gap-1 sm:gap-2 border-b border-(--border-subtle) overflow-x-auto"
         >
           <button
             type="button"
@@ -272,7 +278,7 @@ export function AuditWorkspace({
             aria-selected={activeTab === 'rincian'}
             aria-controls="panel-rincian"
             onClick={() => setActiveTab('rincian')}
-            className={`inline-flex items-center gap-2 min-h-11 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'rincian'
                 ? 'border-(--accent) text-(--accent)'
                 : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -292,7 +298,7 @@ export function AuditWorkspace({
             aria-selected={activeTab === 'chain'}
             aria-controls="panel-chain"
             onClick={() => setActiveTab('chain')}
-            className={`inline-flex items-center gap-2 min-h-11 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
               activeTab === 'chain'
                 ? 'border-(--accent) text-(--accent)'
                 : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
@@ -317,6 +323,26 @@ export function AuditWorkspace({
               {chainVerification.valid
                 ? `${activeProject.chain.length} blok`
                 : 'TAMPER'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-referensi"
+            aria-selected={activeTab === 'referensi'}
+            aria-controls="panel-referensi"
+            onClick={() => setActiveTab('referensi')}
+            className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              activeTab === 'referensi'
+                ? 'border-(--accent) text-(--accent)'
+                : 'border-transparent text-(--ink-secondary) hover:text-(--ink-primary)'
+            }`}
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Referensi SBM</span>
+            <span className="font-mono-num text-xs rounded-full bg-(--bg-subtle) px-2 py-0.5 text-(--ink-secondary)">
+              {sbmRates.length}
             </span>
           </button>
         </div>
@@ -410,10 +436,12 @@ export function AuditWorkspace({
             <AuditTable
               items={summary.items}
               activeRole={activeRole}
+              isBusy={isBusy}
               onSelectItem={(item) => setSelectedItemId(item.id)}
+              onAdjustAllToSbm={onAdjustAllToSbm}
             />
           </div>
-        ) : (
+        ) : activeTab === 'chain' ? (
           <HashChainPanel
             chain={activeProject.chain}
             items={activeProject.project.items}
@@ -421,6 +449,8 @@ export function AuditWorkspace({
             onSimulateTamper={onSimulateTamper}
             onRestoreIntegrity={onRestoreIntegrity}
           />
+        ) : (
+          <SbmReferencePanel rates={sbmRates} />
         )}
 
         <CitationDrawer
